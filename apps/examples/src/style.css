@@ -196,11 +196,6 @@ pre {
   line-height: 1.65;
 }
 @media (max-width: 600px) {
-  .bar {
-    align-items: flex-start;
-    flex-direction: column;
-    padding-top: 16px;
-  }
   nav {
     gap: 18px;
   }
@@ -220,5 +215,124 @@ pre {
   }
   .paper {
     padding: 21px;
+  }
+}
+
+.tools,
+.heading,
+#source,
+.json-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.heading {
+  justify-content: space-between;
+}
+.tools a,
+#source {
+  font-weight: 550;
+  text-decoration: none;
+  color: var(--muted);
+  font-size: 14px;
+  white-space: nowrap;
+}
+#source {
+  color: var(--blue);
+  gap: 6px;
+}
+#source svg {
+  width: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tools a:hover,
+#source:hover {
+  text-decoration: underline;
+}
+#language {
+  border: 1px solid var(--border);
+  padding: 6px 11px;
+  font-weight: 500;
+}
+#scope {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.55;
+  margin: 18px 0 0;
+}
+details {
+  margin-top: 14px;
+}
+summary {
+  color: var(--blue);
+}
+.json-actions {
+  margin-top: 14px;
+  font-size: 13px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#copy {
+  border: 1px solid var(--border);
+  background: white;
+}
+#copy:hover {
+  background: #edf2ff;
+}
+pre {
+  max-height: 24rem;
+}
+@media (max-width: 760px) {
+  .bar {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    padding-top: 14px;
+  }
+  .tools {
+    grid-row: 1;
+    grid-column: 2;
+    gap: 12px;
+  }
+  nav {
+    grid-column: 1/-1;
+    gap: 18px;
+  }
+  nav a {
+    padding: 15px 0 10px;
+  }
+}
+@media (max-width: 470px) {
+  nav {
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .brand {
+    font-size: 19px;
+    gap: 7px;
+  }
+  .brand svg {
+    width: 28px;
+  }
+  .tools a,
+  nav a,
+  #source,
+  #language,
+  button,
+  #modes button {
+    font-size: 13px;
+  }
+  #language {
+    padding: 6px 8px;
+  }
+  #intro {
+    margin-bottom: 18px;
+  }
+  h1 {
+    font-size: 23px;
   }
 }

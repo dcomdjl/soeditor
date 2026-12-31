@@ -120,3 +120,70 @@ test("Chinese composition commits in Canvas and survives returning to DOM", asyn
   assert.match(result, /输入/);
   assert.doesNotMatch(result, /shuru/);
 });
+
+test("language changes keep edits and history and links open the selected language", async (t) => {
+  const page = await open(t, "?lang=en");
+  await ready(page, "dom");
+  const first = page.locator("#editor p").first();
+  const original = await first.textContent();
+  assert.match(original, /Hello/);
+  await first.click({ position: { x: 1, y: 14 } });
+  await page.keyboard.insertText("Test");
+  await page.locator("#language").click();
+  assert.equal(await page.locator("html").getAttribute("lang"), "zh-CN");
+  assert.match(await first.textContent(), /Test/);
+  await page.locator("#undo").click();
+  await page.locator("#editor p").filter({ hasText: original }).waitFor();
+  await page.locator('[data-kind="canvas"]').click();
+  await ready(page, "canvas");
+  await page.locator("#language").click();
+  assert.equal(await page.locator("#status").textContent(), "Canvas editing");
+  assert.equal(new URL(page.url()).searchParams.get("lang"), "en");
+  await page.locator('[data-example="dom"]').click();
+  await ready(page, "dom");
+  assert.equal(await page.locator("h1").textContent(), "DOM only");
+  assert.match(
+    await page.locator("#source").getAttribute("href"),
+    /basic-dom\.ts$/,
+  );
+});
+
+test("the JSON panel copies current edits and shows a manual fallback", async (t) => {
+  const page = await open(t, "?lang=en");
+  await ready(page, "dom");
+  const origin = new URL(page.url()).origin;
+  await page
+    .context()
+    .grantPermissions(["clipboard-read", "clipboard-write"], { origin });
+  await page.locator("#editor p").first().click();
+  await page.keyboard.insertText("New content");
+  await page.locator("summary").click();
+  await page.locator("#copy").click();
+  await page.locator("#copied").filter({ hasText: "Copied" }).waitFor();
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  assert.match(copied, /New content/);
+  assert.equal(copied, await page.locator("pre").textContent());
+  await page.evaluate(() =>
+    Object.defineProperty(navigator, "clipboard", { value: undefined }),
+  );
+  await page.locator("#copy").click();
+  await page.locator("#copied").filter({ hasText: "manually" }).waitFor();
+});
+
+test("all examples fit narrow screens in both languages", async (t) => {
+  const page = await open(t);
+  await page.setViewportSize({ width: 320, height: 720 });
+  for (const mode of ["switch", "dom", "canvas"]) {
+    await page.locator('[data-example="' + mode + '"]').click();
+    await ready(page, mode === "canvas" ? "canvas" : "dom");
+    for (let i = 0; i < 2; i++) {
+      await page.locator("#language").click();
+      assert.ok(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+        mode,
+      );
+    }
+  }
+});

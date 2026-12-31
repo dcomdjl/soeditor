@@ -10,6 +10,7 @@ import {
   REDO_COMMAND,
   UNDO_COMMAND,
 } from "lexical";
+import { text, sample, toggleLanguage } from "./language.js";
 import { createSession } from "./surface-switch.js";
 
 const request = new URLSearchParams(location.search).get("example");
@@ -18,7 +19,7 @@ const link = document.querySelector<HTMLAnchorElement>(
   `[data-example="${example}"]`,
 )!;
 link.setAttribute("aria-current", "page");
-document.querySelector("h1")!.textContent = link.textContent;
+
 const root = document.querySelector<HTMLElement>("#editor")!;
 const status = document.querySelector<HTMLElement>("#status")!;
 const error = document.querySelector<HTMLElement>("#error")!;
@@ -30,14 +31,75 @@ const count = document.querySelector<HTMLElement>("#count")!;
 const buttons = modes.querySelectorAll<HTMLButtonElement>("button");
 const lifetime = new AbortController();
 const { signal } = lifetime;
-if (example !== "switch") {
-  modes.hidden = true;
-  document.querySelector("#intro")!.textContent =
-    example === "dom"
-      ? "使用浏览器原生编辑区。试试输入中文、选择文字和粘贴。"
-      : "使用 CanvasKit 排版。试试中文输入和换行，观察字体与光标。";
-}
+const language = document.querySelector<HTMLButtonElement>("#language")!;
+const source = document.querySelector<HTMLAnchorElement>("#source")!;
+const copy = document.querySelector<HTMLButtonElement>("#copy")!;
+const copied = document.querySelector<HTMLElement>("#copied")!;
+const file = example === "switch" ? "surface-switch" : "basic-" + example;
+source.href = `https://github.com/dcomdjl/soeditor/blob/main/apps/examples/src/${file}.ts`;
+modes.hidden = example !== "switch";
 
+function renderLabels() {
+  const labels = {
+    switch: text("双模式切换", "Switch modes"),
+    dom: text("基础 DOM", "DOM only"),
+    canvas: text("基础 Canvas", "Canvas only"),
+  };
+  for (const key of ["switch", "dom", "canvas"] as const) {
+    const anchor = document.querySelector<HTMLAnchorElement>(
+      `[data-example="${key}"]`,
+    )!;
+    anchor.textContent = labels[key];
+    const url = new URL("./", location.href);
+    if (key !== "switch") url.searchParams.set("example", key);
+    if (document.documentElement.lang === "en")
+      url.searchParams.set("lang", "en");
+    anchor.href = url.href;
+  }
+  document.title = labels[example] + " · Soeditor";
+  document.querySelector("h1")!.textContent = labels[example];
+  document.querySelector("#intro")!.textContent = {
+    switch: text(
+      "选中一段文字，切到 Canvas 输入新文字，再回到 DOM 试试撤销。",
+      "Select a word, switch to Canvas and replace it. Switch back to DOM and undo the edit.",
+    ),
+    dom: text(
+      "试试输入中文、选择文字和粘贴。这个示例使用浏览器原生编辑区。",
+      "Type, select and paste text in the browser’s native editing surface.",
+    ),
+    canvas: text(
+      "试试中文输入和换行，观察 CanvasKit 排版后的文字和光标。",
+      "Type a few lines and move the caret through text laid out by CanvasKit.",
+    ),
+  }[example];
+  document
+    .querySelector("nav")!
+    .setAttribute("aria-label", text("示例", "Examples"));
+  document
+    .querySelector("section")!
+    .setAttribute("aria-label", text("文档", "Document"));
+  root.setAttribute("aria-label", text("正文", "Document body"));
+  modes.setAttribute("aria-label", text("编辑方式", "Editing mode"));
+  undo.querySelector("span")!.textContent = text("撤销", "Undo");
+  redo.querySelector("span")!.textContent = text("重做", "Redo");
+  source.querySelector("span")!.textContent = text("查看源码", "View source");
+  language.lang = text("en", "zh-CN");
+  language.textContent = text("English", "中文");
+  document.querySelector("#scope")!.textContent = text(
+    "文档仅保存在本页，刷新或打开其他示例会重置。",
+    "Edits stay in this tab. Reloading or opening another example resets the document.",
+  );
+  details.querySelector("summary")!.textContent = text(
+    "查看文档 JSON",
+    "Inspect document JSON",
+  );
+  copy.textContent = text("复制 JSON", "Copy JSON");
+  copied.textContent = "";
+}
+renderLabels();
+
+status.textContent = text("正在初始化…", "Starting editor…");
+language.disabled = true;
 const extensions =
   example === "dom"
     ? []
@@ -53,8 +115,10 @@ const session = createSession(editor, root, (message) => {
 
 function updateDocument() {
   const state = editor.getEditorState();
-  const text = state.read(() => $getRoot().getTextContent());
-  count.textContent = `${Array.from(text.replaceAll("\n", "")).length} 字符`;
+  const content = state.read(() => $getRoot().getTextContent());
+  const size = Array.from(content.replaceAll("\n", "")).length;
+  count.textContent =
+    size + text(" 字符", size === 1 ? " character" : " characters");
   if (details.open)
     details.querySelector("pre")!.textContent = JSON.stringify(
       state.toJSON(),
@@ -63,7 +127,37 @@ function updateDocument() {
     );
 }
 
-editor.registerUpdateListener(updateDocument);
+editor.registerUpdateListener(({ editorState, prevEditorState }) => {
+  if (editorState !== prevEditorState) copied.textContent = "";
+  updateDocument();
+});
+copy.addEventListener(
+  "click",
+  async () => {
+    try {
+      await navigator.clipboard.writeText(
+        JSON.stringify(editor.getEditorState().toJSON(), null, 2),
+      );
+      copied.textContent = text("已复制", "Copied");
+    } catch {
+      copied.textContent = text(
+        "请手动复制下方内容。",
+        "Select the JSON below and copy it manually.",
+      );
+    }
+  },
+  { signal },
+);
+language.addEventListener(
+  "click",
+  () => {
+    toggleLanguage();
+    renderLabels();
+    updateDocument();
+    showStatus();
+  },
+  { signal },
+);
 details.addEventListener("toggle", updateDocument, { signal });
 for (const [button, canRun, run] of [
   [undo, CAN_UNDO_COMMAND, UNDO_COMMAND],
@@ -86,27 +180,23 @@ for (const [button, canRun, run] of [
 editor.update(
   () => {
     $getRoot().clear();
-    const lines = [
-      "你好，Soeditor！",
-      "清晨的第一班渡船离开码头，江面上留下一道细长的白线。岸边的咖啡店刚开门，有人坐在窗前，摊开一张旧地图。",
-      "下一站，你想去哪里？",
-    ];
-    for (const text of lines)
-      $getRoot().append($createParagraphNode().append($createTextNode(text)));
+    for (const line of sample())
+      $getRoot().append($createParagraphNode().append($createTextNode(line)));
   },
   { discrete: true },
 );
 editor.dispatchCommand(CLEAR_HISTORY_COMMAND, undefined);
 
 function showStatus() {
+  language.disabled = false;
   const kind = session.current?.kind;
   if (kind) status.dataset.ready = kind;
   else delete status.dataset.ready;
   status.textContent = kind
     ? kind === "dom"
-      ? "DOM 编辑"
-      : "Canvas 编辑"
-    : "未挂载";
+      ? text("DOM 编辑", "DOM editing")
+      : text("Canvas 编辑", "Canvas editing")
+    : text("未挂载", "Not connected");
   for (const button of buttons) {
     button.setAttribute("aria-pressed", String(button.dataset.kind === kind));
     button.disabled = false;
@@ -114,10 +204,14 @@ function showStatus() {
 }
 
 async function switchTo(kind: EditorSurface["kind"]) {
+  language.disabled = true;
   for (const button of buttons) button.disabled = true;
   delete status.dataset.ready;
   error.textContent = "";
-  status.textContent = kind === "canvas" ? "正在准备 Canvas…" : "正在挂载 DOM…";
+  status.textContent =
+    kind === "canvas"
+      ? text("正在准备 Canvas…", "Loading Canvas…")
+      : text("正在挂载 DOM…", "Loading DOM…");
   const editing = root.contains(document.activeElement);
   try {
     await session.switchTo(kind);
@@ -125,7 +219,12 @@ async function switchTo(kind: EditorSurface["kind"]) {
   } catch (cause) {
     if (!signal.aborted)
       error.textContent =
-        cause instanceof Error ? cause.message : "加载失败，请刷新重试。";
+        cause instanceof Error
+          ? cause.message
+          : text(
+              "加载失败，请刷新重试。",
+              "Could not load the editor. Please refresh.",
+            );
   } finally {
     if (!signal.aborted) showStatus();
   }

@@ -1,0 +1,63 @@
+# Soeditor
+
+[Live demo](https://dcomdjl.github.io/soeditor/?lang=en) · [简体中文](./README.md) · [Source](./apps/examples/src/main.ts)
+
+Soeditor is a document editor built on Lexical. Switch between native DOM editing and Canvas rendering without losing your document, selection or undo history. CanvasKit and SkParagraph handle text layout and drawing on Canvas.
+
+[![Soeditor editing a document on Canvas](./docs/example-en.png)](https://dcomdjl.github.io/soeditor/?lang=en)
+
+## Try it
+
+Open the [interactive demo](https://dcomdjl.github.io/soeditor/?lang=en). Select “Hello”, choose **Canvas** in the editor toolbar, and type a replacement. Switch back to **DOM** and click **Undo**. Expand **Inspect document JSON** to see or copy the current Lexical document.
+
+| Example                                                                   | Source                                                                         |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| [Switch modes](https://dcomdjl.github.io/soeditor/?lang=en)               | [Switch surfaces and release resources](./apps/examples/src/surface-switch.ts) |
+| [DOM only](https://dcomdjl.github.io/soeditor/?example=dom&lang=en)       | [Mount a native editing surface](./apps/examples/src/basic-dom.ts)             |
+| [Canvas only](https://dcomdjl.github.io/soeditor/?example=canvas&lang=en) | [Load fonts and WebAssembly](./apps/examples/src/basic-canvas.ts)              |
+
+Switching the interface language keeps your edits. Opening a different example or reloading the page starts a fresh document.
+
+## Run locally
+
+The packages are available in this workspace as a source preview. They have not been published to npm. Use Node.js 22.12 or later and pnpm 12.23.0.
+
+```sh
+git clone https://github.com/dcomdjl/soeditor.git
+cd soeditor
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+Open the URL printed by Vite. Add `?lang=en` for the English interface.
+
+## Mount a DOM editor
+
+Add an empty `<div id="editor"></div>` to a workspace app and run this code once the element is on the page.
+
+```ts
+import { createEditor } from "@soeditor/core";
+import { attachDomSurface } from "@soeditor/surface-dom";
+
+const root = document.querySelector<HTMLElement>("#editor");
+if (!root) throw new Error("Missing #editor");
+const editor = createEditor();
+const surface = attachDomSurface(editor, { mode: "dom", root });
+await surface.ready;
+```
+
+When the component unmounts, call `surface.dispose()`, await `surface.closed`, then call `editor.dispose()`.
+
+## Add Canvas
+
+Register `CanvasSurfaceExtension` when creating the editor. Load the WASM module and fonts with `createCanvasKitGraphicsProvider`, then call `attachCanvasSurface`. Only one surface can be active at a time. When switching, close the current surface and reuse the editor.
+
+The demo loads Latin and Simplified Chinese fonts. Other scripts may need additional fonts. Line breaks and caret positions may differ across surfaces. For assistive technology, start with DOM and test against your target browser and screen reader.
+
+## Development
+
+Run `pnpm browser:install` once, then `pnpm check` for the full suite, including browser tests. The [package index](./packages/README.md), [architecture guide](./docs/architecture.md) and [contribution guide](./CONTRIBUTING.md) are in Chinese.
+
+Report vulnerabilities through [GitHub’s private reporting form](https://github.com/dcomdjl/soeditor/security/advisories/new).
+
+Copyright 2026 dcomdjl · [Apache-2.0](./LICENSE) · [Notice](./NOTICE) · [Third-party notices](./THIRD_PARTY_NOTICES.md)

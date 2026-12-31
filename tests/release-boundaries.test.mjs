@@ -65,7 +65,7 @@ function checkPath(file) {
   if (file.endsWith(".png"))
     assert.match(
       file,
-      /^(?:docs\/example|packages\/soeditor-testing\/src\/integration\/__screenshots__\/testing-parity\.browser\.test\.ts\/render-kernel-parity-(?:canvas|dom)-(?:chromium|firefox|webkit))\.png$/,
+      /^(?:docs\/example(?:-en)?|packages\/soeditor-testing\/src\/integration\/__screenshots__\/testing-parity\.browser\.test\.ts\/render-kernel-parity-(?:canvas|dom)-(?:chromium|firefox|webkit))\.png$/,
     );
 }
 

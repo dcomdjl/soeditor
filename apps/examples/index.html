@@ -4,7 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Soeditor · 编辑示例</title>
-    <link rel="icon" href="data:," />
+    <meta
+      name="description"
+      content="Try Soeditor in the browser. Switch between DOM and Canvas editing with one Lexical document. 支持中文输入与撤销重做。"
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%232352d9'/%3E%3Cpath d='M25 10H14a4 4 0 0 0 0 8h8a4 4 0 1 1 0 8H11' stroke='white' stroke-width='3.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
     <link rel="stylesheet" href="./src/style.css" />
   </head>
   <body>
@@ -33,10 +40,32 @@
           <a href="?example=dom" data-example="dom">基础 DOM</a>
           <a href="?example=canvas" data-example="canvas">基础 Canvas</a>
         </nav>
+        <div class="tools">
+          <button id="language" type="button" lang="en">English</button>
+          <a
+            href="https://github.com/dcomdjl/soeditor"
+            target="_blank"
+            rel="noopener noreferrer"
+            >GitHub <span aria-hidden="true">↗</span></a
+          >
+        </div>
       </div>
     </header>
     <main>
-      <h1>双模式切换</h1>
+      <div class="heading">
+        <h1>双模式切换</h1>
+        <a
+          id="source"
+          href="https://github.com/dcomdjl/soeditor/tree/main/apps/examples"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16" />
+          </svg>
+          <span>查看源码</span></a
+        >
+      </div>
       <p id="intro">写下一段文字，切换编辑方式，再试试撤销和重做。</p>
       <section aria-label="文档">
         <div class="controls">
@@ -44,12 +73,12 @@
             <button id="undo" disabled>
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="m9 5-5 5 5 5M4 10h10a6 6 0 0 1 6 6v2" /></svg
-              >撤销
+              ><span>撤销</span>
             </button>
             <button id="redo" disabled>
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="m15 5 5 5-5 5m5-5H10a6 6 0 0 0-6 6v2" /></svg
-              >重做
+              ><span>重做</span>
             </button>
           </div>
           <div id="modes" role="group" aria-label="编辑方式">
@@ -64,9 +93,14 @@
         </footer>
       </section>
       <p role="alert" id="error"></p>
+      <p id="scope"></p>
       <details>
         <summary>查看文档 JSON</summary>
-        <pre></pre>
+        <div class="json-actions">
+          <button id="copy" type="button">复制 JSON</button
+          ><span role="status" id="copied"></span>
+        </div>
+        <pre tabindex="0"></pre>
       </details>
     </main>
     <script type="module" src="./src/main.ts"></script>

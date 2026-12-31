@@ -1,5 +1,6 @@
 import { isEditorComposing, type EditorSurface } from "@soeditor/core";
 import type { createEditor } from "@soeditor/core";
+import { text } from "./language.js";
 import { mountDom } from "./basic-dom.js";
 import type { prepareCanvas } from "./basic-canvas.js";
 
@@ -31,7 +32,13 @@ export function createSession(
       canvas = await prepareCanvas(signal);
     }
     signal.throwIfAborted();
-    if (isEditorComposing(editor)) throw new Error("请先完成输入法组词。");
+    if (isEditorComposing(editor))
+      throw new Error(
+        text(
+          "请先完成输入法组词。",
+          "Finish composing text before switching modes.",
+        ),
+      );
     await close();
     signal.throwIfAborted();
     root.dataset.mode = kind;
@@ -39,13 +46,23 @@ export function createSession(
       kind === "dom"
         ? mountDom(editor, root)
         : canvas!.mount(editor, root, () =>
-            report("Canvas 渲染失败，请检查字体覆盖范围。"),
+            report(
+              text(
+                "Canvas 渲染失败，请检查字体覆盖范围。",
+                "Canvas rendering failed. Check font coverage.",
+              ),
+            ),
           );
     surface = mounted;
     void mounted.closed.then(() => {
       if (surface === mounted) {
         surface = undefined;
-        report("编辑区已关闭，请重新挂载。");
+        report(
+          text(
+            "编辑区已关闭，请重新挂载。",
+            "The editor closed. Reopen the editing surface.",
+          ),
+        );
       }
     });
     await mounted.ready;
@@ -56,7 +73,13 @@ export function createSession(
       return surface;
     },
     switchTo(kind: EditorSurface["kind"]) {
-      if (pending || signal.aborted) throw new Error("当前无法切换编辑方式。");
+      if (pending || signal.aborted)
+        throw new Error(
+          text(
+            "当前无法切换编辑方式。",
+            "Cannot switch editing modes right now.",
+          ),
+        );
       pending = attach(kind).finally(() => {
         pending = undefined;
       });

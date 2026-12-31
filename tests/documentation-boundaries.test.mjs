@@ -16,17 +16,35 @@ test("every package has an indexed README and examples use public APIs", async (
     ).sort(),
     packages,
   );
-  const intro = await readFile("README.md", "utf8");
-  for (const api of [
-    "createEditor",
-    "attachDomSurface",
-    "attachCanvasSurface",
-    "CanvasSurfaceExtension",
-    "createCanvasKitGraphicsProvider",
-  ])
-    assert.ok(intro.includes(api), api);
-  for (const example of ["basic-dom", "basic-canvas", "surface-switch"])
-    assert.ok(intro.includes(`./apps/examples/src/${example}.ts`));
+  for (const [readme, other, suffix] of [
+    ["README.md", "README.en.md", ""],
+    ["README.en.md", "README.md", "?lang=en"],
+  ]) {
+    const intro = await readFile(readme, "utf8");
+    assert.ok(intro.includes(`](./${other})`), readme);
+    assert.ok(
+      intro.includes(`](https://dcomdjl.github.io/soeditor/${suffix})`),
+      readme,
+    );
+    for (const example of ["dom", "canvas"]) {
+      const query = "?example=" + example + (suffix ? "&lang=en" : "");
+      assert.ok(
+        intro.includes(`](https://dcomdjl.github.io/soeditor/${query})`),
+        readme,
+      );
+    }
+
+    for (const api of [
+      "createEditor",
+      "attachDomSurface",
+      "attachCanvasSurface",
+      "CanvasSurfaceExtension",
+      "createCanvasKitGraphicsProvider",
+    ])
+      assert.ok(intro.includes(api), api);
+    for (const example of ["basic-dom", "basic-canvas", "surface-switch"])
+      assert.ok(intro.includes(`./apps/examples/src/${example}.ts`));
+  }
 });
 
 test("Markdown references stay inside the project and resolve", async () => {
