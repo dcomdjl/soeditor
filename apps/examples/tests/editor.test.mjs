@@ -1,0 +1,122 @@
+import assert from "node:assert/strict";
+import { after, before, test } from "node:test";
+import { chromium } from "playwright";
+import { preview } from "vite";
+
+let server, browser;
+before(async () => {
+  server = await preview({ preview: { host: "127.0.0.1", port: 0 } });
+  browser = await chromium.launch({
+    executablePath: process.env.SOEDITOR_CHROMIUM_EXECUTABLE,
+  });
+});
+after(async () => {
+  await browser?.close();
+  await server?.close();
+});
+
+async function open(t, query = "") {
+  const page = await browser.newPage({
+    viewport: { width: 1152, height: 860 },
+  });
+  const failures = [];
+  page.on("pageerror", (e) => failures.push(e.message));
+  t.after(async () => {
+    await page.close();
+    assert.deepEqual(failures, []);
+  });
+  page.setDefaultTimeout(8000);
+  await page.goto(server.resolvedUrls.local[0] + query);
+  return page;
+}
+async function ready(page, kind) {
+  await page.locator(`#status[data-ready="${kind}"]`).waitFor();
+  assert.equal(await page.locator("#error").textContent(), "");
+}
+
+for (const kind of ["dom", "canvas"]) {
+  test(`${kind} edits Chinese text, undoes and redoes`, async (t) => {
+    const page = await open(t, "?example=" + kind);
+    await ready(page, kind);
+    assert.equal(await page.locator("#modes").isVisible(), false);
+    assert.equal(
+      await page.evaluate(() =>
+        performance
+          .getEntriesByType("resource")
+          .some((e) => e.name.includes(".wasm")),
+      ),
+      kind === "canvas",
+    );
+    await page.locator("summary").click();
+    await page.locator("#editor").click({ position: { x: 8, y: 14 } });
+    await page.keyboard.insertText("测试");
+    await page.locator("pre").filter({ hasText: "测试" }).waitFor();
+    await page.locator("#undo").click();
+    await page
+      .locator("pre")
+      .filter({ hasText: "测试" })
+      .waitFor({ state: "hidden" });
+    await page.locator("#redo").click();
+    await page.locator("pre").filter({ hasText: "测试" }).waitFor();
+  });
+}
+
+test("switching retains selection, text and history", async (t) => {
+  const page = await open(t);
+  await ready(page, "dom");
+  const first = page.locator("#editor p").first();
+  const original = await first.textContent();
+  await first.click({ position: { x: 1, y: 14 } });
+  await page.keyboard.press("Shift+ArrowRight");
+  await page.keyboard.press("Shift+ArrowRight");
+  assert.equal(await page.evaluate(() => getSelection().toString()), "你好");
+  await page.locator('[data-kind="canvas"]').click();
+  await ready(page, "canvas");
+  await page.keyboard.insertText("再见");
+  await page.locator("#undo:enabled").waitFor();
+  await page.locator('[data-kind="dom"]').click();
+  await ready(page, "dom");
+  assert.equal(await first.textContent(), original.replace("你好", "再见"));
+  await page.locator("#undo").click();
+  await page.locator("#editor p").filter({ hasText: original }).waitFor();
+  await page.locator("#redo").click();
+  await page.locator("#editor p").filter({ hasText: "再见" }).waitFor();
+});
+
+test("a failed font request leaves DOM editable and allows retry", async (t) => {
+  const page = await open(t);
+  await ready(page, "dom");
+  const font = "**/*chinese-simplified*.woff2";
+  await page.route(font, (route) => route.fulfill({ status: 503 }));
+  await page.locator('[data-kind="canvas"]').click();
+  await page.getByRole("alert").filter({ hasText: "503" }).waitFor();
+  await page.locator("#editor p").first().click();
+  await page.keyboard.insertText("保留");
+  await page.unroute(font);
+  await page.locator('[data-kind="canvas"]').click();
+  await ready(page, "canvas");
+  await page.locator('[data-kind="dom"]').click();
+  await ready(page, "dom");
+  assert.match(await page.locator("#editor").textContent(), /保留/);
+});
+
+test("Chinese composition commits in Canvas and survives returning to DOM", async (t) => {
+  const page = await open(t);
+  await ready(page, "dom");
+  await page.locator('[data-kind="canvas"]').click();
+  await ready(page, "canvas");
+  await page.locator("#editor").click({ position: { x: 1, y: 14 } });
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Input.imeSetComposition", {
+    text: "shuru",
+    selectionStart: 5,
+    selectionEnd: 5,
+  });
+  await cdp.send("Input.insertText", { text: "输入" });
+  await page.locator("#undo:enabled").waitFor();
+  await page.locator('[data-kind="dom"]').click();
+  await ready(page, "dom");
+  const result = await page.locator("#editor").textContent();
+  assert.match(result, /输入/);
+  assert.doesNotMatch(result, /shuru/);
+});

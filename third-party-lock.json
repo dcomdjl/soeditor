@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 2,
+  "dependencies": [
+    {
+      "name": "Meta Lexical",
+      "packages": [
+        "@lexical/clipboard",
+        "@lexical/extension",
+        "@lexical/history",
+        "@lexical/rich-text",
+        "lexical"
+      ],
+      "version": "0.54.0",
+      "license": "MIT",
+      "source": "https://github.com/facebook/lexical",
+      "usedBy": ["packages/*", "apps/examples"]
+    },
+    {
+      "name": "canvaskit-wasm",
+      "version": "0.42.0",
+      "license": "BSD-3-Clause",
+      "source": "https://skia.org/docs/user/modules/canvaskit/",
+      "usedBy": ["packages/soeditor-canvaskit", "apps/examples"]
+    },
+    {
+      "name": "Fontsource fixed test fonts",
+      "packages": ["@fontsource/roboto"],
+      "version": "5.3.0",
+      "license": "OFL-1.1",
+      "source": "https://github.com/fontsource/font-files",
+      "usedBy": [
+        "packages/soeditor-canvaskit/testing",
+        "packages/soeditor-testing",
+        "apps/examples"
+      ]
+    },
+    {
+      "name": "Fontsource Noto Sans SC test font",
+      "packages": ["@fontsource/noto-sans-sc"],
+      "version": "5.3.1",
+      "license": "OFL-1.1",
+      "source": "https://github.com/fontsource/font-files",
+      "usedBy": [
+        "packages/soeditor-canvaskit/testing",
+        "packages/soeditor-testing",
+        "apps/examples"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "name": "Hufe921/canvas-editor",
+      "commit": "e86756409bc95c7481b02b40d7c819c8559b17e8",
+      "license": "MIT",
+      "source": "https://github.com/Hufe921/canvas-editor",
+      "copiedCode": false
+    },
+    {
+      "name": "polotno-project/render-tag",
+      "commit": "c46bdc9f4dd0ff777a4fa4e2e8f411a38a3c6063",
+      "license": "MIT",
+      "source": "https://github.com/polotno-project/render-tag",
+      "copiedCode": false
+    }
+  ],
+  "exampleAssets": [
+    {
+      "file": "canvaskit.wasm",
+      "sha256": "25ebed8e60158c5854f8dc807b936daca21354f8bfb6a2231266b0a93812f301",
+      "notice": "canvaskit.txt"
+    },
+    {
+      "file": "noto-sans-sc-chinese-simplified-400-normal.woff2",
+      "sha256": "95e3633b6a98f764ba3adfb54504a0cd4799328c009adf9081d6c1850f9c4c78",
+      "notice": "noto-sans-sc-OFL.txt"
+    },
+    {
+      "file": "roboto-latin-400-normal.woff2",
+      "sha256": "425c0713a8176f92273d378599c7eac57de7fafabd4bd0ed457b70eb8f80d371",
+      "notice": "roboto-OFL.txt"
+    }
+  ]
+}

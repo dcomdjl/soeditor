@@ -1,0 +1,55 @@
+{
+  "name": "@soeditor/canvaskit",
+  "version": "0.0.0",
+  "description": "CanvasKit/SkParagraph graphics backend for the Soeditor render kernel",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "soeditor": {
+    "kind": "backend"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./testing": {
+      "types": "./dist/testing.d.ts",
+      "import": "./dist/testing.js"
+    }
+  },
+  "scripts": {
+    "build": "tsup src/index.ts src/testing.ts --format esm --sourcemap --clean && tsc --project tsconfig.build.json && node ../../scripts/copy-package-legal-files.mjs",
+    "dev": "node ../../scripts/watch-package.mjs",
+    "dev:js": "tsup src/index.ts src/testing.ts --format esm --sourcemap --watch",
+    "dev:types": "tsc --project tsconfig.build.json --watch --preserveWatchOutput",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "prepack": "pnpm --workspace-root exec turbo run build --filter=@soeditor/canvaskit"
+  },
+  "dependencies": {
+    "@fontsource/noto-sans-sc": "5.3.1",
+    "@fontsource/roboto": "5.3.0",
+    "@soeditor/render-kernel": "workspace:*",
+    "canvaskit-wasm": "0.42.0"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "happy-dom": "21.0.4",
+    "tsup": "9.0.0",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

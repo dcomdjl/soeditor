@@ -1,0 +1,65 @@
+{
+  "name": "@soeditor/surface-canvas",
+  "version": "0.0.0",
+  "description": "Canvas Surface runtime and Canvas authoring extension SPI",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "soeditor": {
+    "kind": "surface"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./extension": {
+      "types": "./dist/extension.d.ts",
+      "import": "./dist/extension.js"
+    },
+    "./testing": {
+      "types": "./dist/testing.d.ts",
+      "import": "./dist/testing.js"
+    }
+  },
+  "scripts": {
+    "build": "tsup src/index.ts src/extension.ts src/testing.ts --format esm --sourcemap --clean && tsc --project tsconfig.build.json && node ../../scripts/copy-package-legal-files.mjs",
+    "dev": "node ../../scripts/watch-package.mjs",
+    "dev:js": "tsup src/index.ts src/extension.ts src/testing.ts --format esm --sourcemap --watch",
+    "dev:types": "tsc --project tsconfig.build.json --watch --preserveWatchOutput",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "prepack": "pnpm --workspace-root exec turbo run build --filter=@soeditor/surface-canvas"
+  },
+  "dependencies": {
+    "@lexical/clipboard": "0.54.0",
+    "@lexical/extension": "0.54.0",
+    "@lexical/rich-text": "0.54.0",
+    "@soeditor/core": "workspace:*",
+    "@soeditor/render-kernel": "workspace:*"
+  },
+  "peerDependencies": {
+    "lexical": "0.54.0"
+  },
+  "devDependencies": {
+    "@soeditor/canvaskit": "workspace:*",
+    "@types/node": "26.6.11",
+    "happy-dom": "21.0.4",
+    "lexical": "0.54.0",
+    "tsup": "9.0.0",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

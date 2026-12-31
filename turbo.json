@@ -1,0 +1,38 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "globalDependencies": [
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md",
+    "scripts/copy-package-legal-files.mjs",
+    "NOTICE",
+    "third-party-lock.json",
+    "third-party/**"
+  ],
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**"]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true
+    },
+    "test": {
+      "dependsOn": ["^build"],
+      "outputs": []
+    },
+    "test:browser": {
+      "dependsOn": ["build", "^build"],
+      "outputs": [],
+      "cache": false,
+      "passThroughEnv": [
+        "SOEDITOR_BROWSER_ENGINES",
+        "SOEDITOR_CHROMIUM_EXECUTABLE"
+      ]
+    },
+    "typecheck": {
+      "dependsOn": ["build", "^build"],
+      "outputs": []
+    }
+  }
+}

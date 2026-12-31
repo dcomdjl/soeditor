@@ -1,0 +1,29 @@
+{
+  "name": "@soeditor/examples",
+  "private": true,
+  "license": "Apache-2.0",
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && node ../../scripts/copy-package-legal-files.mjs",
+    "typecheck": "tsc --noEmit",
+    "test:browser": "node --test tests/editor.test.mjs"
+  },
+  "dependencies": {
+    "@soeditor/core": "workspace:*",
+    "@soeditor/surface-dom": "workspace:*",
+    "@soeditor/surface-canvas": "workspace:*",
+    "@soeditor/canvaskit": "workspace:*",
+    "@fontsource/noto-sans-sc": "5.3.1",
+    "@fontsource/roboto": "5.3.0",
+    "lexical": "0.54.0",
+    "canvaskit-wasm": "0.42.0"
+  },
+  "devDependencies": {
+    "vite": "8.3.8",
+    "typescript": "7.0.2",
+    "playwright": "1.65.1",
+    "@types/node": "26.6.11"
+  }
+}

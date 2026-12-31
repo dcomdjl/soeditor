@@ -1,0 +1,23 @@
+node_modules/
+.turbo/
+.vitest-attachments/
+.vitest/
+dist/
+coverage/
+.DS_Store
+*.tsbuildinfo
+.pnpm-store/
+
+# Local settings and credentials
+.env
+.env.*
+!.env.example
+.npmrc
+.npmrc.local
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.jwt

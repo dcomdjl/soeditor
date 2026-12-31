@@ -1,0 +1,32 @@
+{
+  "name": "soeditor",
+  "version": "0.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "packageManager": "pnpm@12.23.0",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "check": "pnpm check:workspace && pnpm format:check && pnpm typecheck && pnpm test && pnpm build && pnpm check:artifacts && pnpm test:browser",
+    "check:production": "pnpm check",
+    "predev": "turbo run build --filter='./packages/*'",
+    "dev": "turbo run dev --filter='./packages/*' --filter=@soeditor/examples --concurrency=9",
+    "test": "turbo run test --concurrency=1",
+    "test:browser": "turbo run test:browser --concurrency=1",
+    "typecheck": "turbo run typecheck",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check:workspace": "node --test tests/workspace-config.test.mjs tests/architecture-boundaries.test.mjs tests/documentation-boundaries.test.mjs",
+    "check:artifacts": "node --test tests/package-artifacts.test.mjs tests/package-tarballs.test.mjs tests/release-boundaries.test.mjs",
+    "browser:install": "pnpm --filter @soeditor/examples exec playwright install chromium"
+  },
+  "devDependencies": {
+    "prettier": "3.10.1",
+    "turbo": "2.11.13",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Soeditor · 编辑示例</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <div class="brand">
+          <svg aria-hidden="true" viewBox="0 0 36 36" width="32" height="32">
+            <rect width="36" height="36" rx="10" fill="#2352d9" />
+            <path
+              d="M25 10H14a4 4 0 0 0 0 8h8a4 4 0 1 1 0 8H11"
+              stroke="white"
+              stroke-width="3.5"
+              fill="none"
+              stroke-linecap="round"
+            />
+            <path
+              d="M23 10h3"
+              stroke="#93e4ff"
+              stroke-width="3.5"
+              stroke-linecap="round"
+            /></svg
+          >Soeditor
+        </div>
+        <nav aria-label="示例">
+          <a href="./" data-example="switch">双模式切换</a>
+          <a href="?example=dom" data-example="dom">基础 DOM</a>
+          <a href="?example=canvas" data-example="canvas">基础 Canvas</a>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <h1>双模式切换</h1>
+      <p id="intro">写下一段文字，切换编辑方式，再试试撤销和重做。</p>
+      <section aria-label="文档">
+        <div class="controls">
+          <div class="actions">
+            <button id="undo" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m9 5-5 5 5 5M4 10h10a6 6 0 0 1 6 6v2" /></svg
+              >撤销
+            </button>
+            <button id="redo" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m15 5 5 5-5 5m5-5H10a6 6 0 0 0-6 6v2" /></svg
+              >重做
+            </button>
+          </div>
+          <div id="modes" role="group" aria-label="编辑方式">
+            <button data-kind="dom" aria-pressed="false">DOM</button>
+            <button data-kind="canvas" aria-pressed="false">Canvas</button>
+          </div>
+        </div>
+        <div class="paper"><div id="editor" aria-label="正文"></div></div>
+        <footer>
+          <span id="status" role="status">正在初始化</span
+          ><span id="count"></span>
+        </footer>
+      </section>
+      <p role="alert" id="error"></p>
+      <details>
+        <summary>查看文档 JSON</summary>
+        <pre></pre>
+      </details>
+    </main>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

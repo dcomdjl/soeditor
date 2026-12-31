@@ -1,0 +1,859 @@
+import assert from "node:assert/strict";
+import { execFile } from "node:child_process";
+import {
+  access,
+  copyFile,
+  mkdtemp,
+  mkdir,
+  readFile,
+  readdir,
+  rm,
+  symlink,
+  writeFile,
+} from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import test from "node:test";
+import { promisify } from "node:util";
+import { fileURLToPath } from "node:url";
+import {
+  exportTargets,
+  moduleSpecifiers,
+  workspacePackages,
+} from "../scripts/package-artifacts.mjs";
+
+import { kernelTestExports } from "./kernel-test-exports.mjs";
+
+const execFileAsync = promisify(execFile);
+const repositoryRoot = fileURLToPath(new URL("../", import.meta.url));
+const packagesRoot = path.join(repositoryRoot, "packages");
+const publicExportContract = Object.freeze({
+  "@soeditor/core": {
+    values: [
+      "SoeditorExtension",
+      "SurfaceBridgeExtension",
+      "SOEDITOR_FLOW_BLOCK_GAP_CSS_VARIABLE",
+      "SOEDITOR_LINE_HEIGHT_CSS_VARIABLE",
+      "SurfaceDisposedError",
+      "blurEditorSurface",
+      "createEditor",
+      "focusEditorSurface",
+      "getEditorSurfaceSource",
+      "getSurfaceCompositionSource",
+      "hasMountedEditorSurface",
+      "isEditorComposing",
+    ],
+    types: [
+      "CreateEditorOptions",
+      "EditorSurface",
+      "EditorSurfaceSnapshot",
+      "EditorSurfaceSource",
+      "SurfaceDiagnostic",
+      "SurfaceFailureStage",
+      "SurfaceCompositionPoint",
+      "SurfaceCompositionRange",
+      "SurfaceCompositionSnapshot",
+      "SurfaceCompositionSource",
+      "SurfaceCompositionStorage",
+    ],
+  },
+  "@soeditor/core/surface": {
+    values: [
+      "blurEditorSurface",
+      "focusEditorSurface",
+      "getEditorSurfaceSource",
+      "getSurfaceCompositionSource",
+      "$applyInlineCaretAction",
+      "$resolveInlineCaretActionPoint",
+      "$getAdjacentInlineCaretNode",
+      "INLINE_CARET_BOUNDARY_UPDATE_TAG",
+      "ManagedSurfaceFailure",
+      "SurfaceDisposedError",
+      "createManagedSurfaceFailure",
+      "createSurfaceLifecycle",
+      "hasMountedEditorSurface",
+      "installExceptionSafeEditorDisposeBridge",
+      "isEditorComposing",
+      "managedSurfaceDiagnostic",
+      "mountEditorSurface",
+      "observeSurfaceOwnershipChain",
+      "registerEditorRootCssVariables",
+      "SOEDITOR_FLOW_BLOCK_GAP_CSS_VARIABLE",
+      "SOEDITOR_LINE_HEIGHT_CSS_VARIABLE",
+    ],
+    types: [
+      "EditorRootCssVariables",
+      "EditorSurface",
+      "EditorSurfaceSnapshot",
+      "EditorSurfaceSource",
+      "InlineCaretSelectionAction",
+      "InlineCaretSelectionPoint",
+      "InlineCaretSelectionTarget",
+      "MountedEditorSurface",
+      "SurfaceCompositionActivity",
+      "SurfaceCompositionPoint",
+      "SurfaceCompositionPublisher",
+      "SurfaceCompositionRange",
+      "SurfaceCompositionSnapshot",
+      "SurfaceCompositionSource",
+      "SurfaceCompositionStorage",
+      "SurfaceDiagnostic",
+      "SurfaceFailureDiagnosticCode",
+      "SurfaceFailureOptions",
+      "SurfaceFailureStage",
+      "SurfaceLifecycle",
+      "SurfaceLifecycleOptions",
+      "SurfaceLifecycleState",
+      "SurfaceMountDescriptor",
+      "SurfaceRuntimeFactory",
+    ],
+  },
+  "@soeditor/render-kernel": {
+    values: [
+      ...kernelTestExports,
+      "INLINE_VALUE_EDGE_PART_ID",
+      "CanvasAdapterProjectionError",
+      "DEFAULT_CANVAS_BLOCK_GAP_LINE_FRACTION",
+      "FontRegistrationError",
+      "FontRegistryError",
+      "GraphicsDisposedError",
+      "ParagraphLayoutError",
+      "TextIndexMap",
+      "adjacentGridCell",
+      "adjacentInlineCaretStop",
+      "adjustGridSelectionFocus",
+      "affinityForHitLine",
+      "assertCanvasPlainDataGraph",
+      "atomResizeCursor",
+      "atomResizeHandleRects",
+      "atomResizePreviewRect",
+      "atomVisualParagraphs",
+      "blockForKey",
+      "canComposeInlineOwnerRange",
+      "canvasBlockDamageForBlockChange",
+      "canvasBlockPaintBoundsForBlock",
+      "canvasFlowPaintBounds",
+      "canvasScenePlacementAddressKey",
+      "caretOccurrenceForOffset",
+      "caretRectForOffset",
+      "classifyInlineCaretKey",
+      "compileCanvasPrimitiveDisplayList",
+      "compileCanvasTargetBackground",
+      "compileCanvasTargetDisplayList",
+      "compileParagraphRasterDisplayList",
+      "computeImageRects",
+      "roundedRectPathCommands",
+      "composeCanvasDocumentProjection",
+      "composeCanvasFlowLayout",
+      "createCanvasFlowArtifact",
+      "createCanvasProjectionCapabilities",
+      "createCanvasSceneModel",
+      "createParagraphArtifactStore",
+      "createParagraphIntrinsicLayoutFromArtifact",
+      "editableBlocksInBlocks",
+      "editableBlocksInLayout",
+      "emptyParagraphFormattingContextRect",
+      "encodeStableIdentity",
+      "equalGridCellPaths",
+      "extendedGraphemeBoundaries",
+      "findBlockInLayout",
+      "findCssTopLevel",
+      "fragmentCanvasLinearFlow",
+      "freezeAtomVectorVisual",
+      "freezeAtomVisual",
+      "freezeBlockGridGeometry",
+      "freezeBlockParagraphStyle",
+      "freezeBoxStyle",
+      "freezeChromeStyle",
+      "freezeGlyphStyle",
+      "freezeInlineFormattingContext",
+      "freezeTextStyle",
+      "freezeTransientTextStyle",
+      "getCanvasFlowLayout",
+      "getCanvasFlowVisualExtents",
+      "gridCellForBlockKey",
+      "gridCellForSourceKey",
+      "gridCellPathForBlockKey",
+      "gridCellPathForSourceKey",
+      "gridCornerCells",
+      "groupInlineCaretStops",
+      "hasInlineDecorationCaretRunAtOffset",
+      "hitTestLayout",
+      "inlineCaretMutationDomain",
+      "inlineOwnerArrowNavigationRequest",
+      "inlineOwnerOutwardSides",
+      "intrinsicBlockContentHeight",
+      "isInlineCaretAction",
+      "isInlineCaretGraphemeBoundary",
+      "isInlineCaretSpanGraphemeAligned",
+      "isInlineCaretStopAddressCurrent",
+      "isPresentationInlineCaretAction",
+      "isWholeOwnerSelectionTarget",
+      "layoutBlockParagraph",
+      "layoutCanvasProjectionUnit",
+      "materializeDevicePixelAlignedFillRect",
+      "materializeDevicePixelAlignedStrokePath",
+      "materializeDevicePixelAlignedStrokeRect",
+      "nearestInlineCaretOccurrence",
+      "normalizeCanvasColorToken",
+      "outerGridCellForBlockKey",
+      "paragraphRasterDisplayCommandBounds",
+      "paragraphRasterRectsIntersect",
+      "paragraphResourceFingerprint",
+      "parseCanvasAbsoluteLength",
+      "parseCanvasColor",
+      "parseCanvasTextShadows",
+      "preferredVisualPlacementForSceneCaretOccurrence",
+      "prepareParagraphIntrinsicLayout",
+      "relayoutUnpositionedBlockGrid",
+      "resizeBlockBoxGeometry",
+      "resolveAtomResizeDimensions",
+      "resolveGridRangeNormalization",
+      "resolveInlineCaretActionAtOffset",
+      "resolveInlineDecorationCaretRun",
+      "resolveInlineDecorationCaretStop",
+      "resolveInlineOwnerArrow",
+      "resolveInlineOwnerPointerIntent",
+      "resolveInlineShellDeletion",
+      "resolveLineForOffset",
+      "resolvePointerExtensionBase",
+      "selectionHighlightRects",
+      "sideOwnedByGrapheme",
+      "snapshotCanvasAtom",
+      "snapshotInteractionPayload",
+      "snapshotReadonlyMap",
+      "snapshotReadonlySet",
+      "sourcePointForSceneTargetPoint",
+      "splitCssTopLevel",
+      "stackBlocks",
+      "throwAdapterProjectionError",
+      "validateCanvasCommandToken",
+      "validateCanvasPlacementPlan",
+      "validateCanvasProjectionNodeShape",
+      "validateInlineChromeGeometry",
+      "validateOptionalNonNegativeFinite",
+      "validatePlainProjectionRecord",
+      "validateProjectionChildKind",
+      "validateProjectionVisibility",
+      "validateSingleLineText",
+      "validateStyleKeys",
+      "visualPlacementsForSceneCaretOccurrence",
+      "visualPlacementsForSceneSourcePoint",
+    ],
+    types: [
+      "CanvasDocumentProjection",
+      "AtomResizeDirection",
+      "AtomResizeLimits",
+      "CanvasInlineContentStyle",
+      "CanvasInlineFormattingContext",
+      "CanvasProjectionUnit",
+      "InlineOwnerPointerIntent",
+      "CanvasFlowLayoutUnit",
+      "ParagraphFormattingContextAddress",
+      "CanvasTargetBorder",
+      "CanvasTargetLabel",
+      "CanvasSceneSourceOccurrence",
+      "CanvasSceneCaretSource",
+      "VectorSurface",
+      "VectorGlyphRun",
+      "VectorTargetRenderer",
+    ],
+  },
+  "@soeditor/surface-canvas": {
+    values: ["attachCanvasSurface"],
+    types: [
+      "CanvasAttachOptions",
+      "CanvasAttachTarget",
+      "CanvasImageLoader",
+      "CanvasImageLoadRequest",
+      "CanvasSurface",
+      "CanvasSurfaceCapabilities",
+      "CanvasSurfaceDiagnostic",
+      "CanvasSurfaceFailureDiagnosticCode",
+      "CanvasSurfaceFailureStage",
+      "CanvasSurfaceTextStyle",
+      "ResolvedCanvasImage",
+    ],
+  },
+  "@soeditor/surface-canvas/extension": {
+    values: [
+      "CANVAS_POINTER_DOUBLE_CLICK_COMMAND",
+      "RESOLVE_CANVAS_SELECTION_RECTS_COMMAND",
+      "CanvasSurfaceExtension",
+      "RESOLVE_CANVAS_NODE_RECT_COMMAND",
+      "RESOLVE_CANVAS_TARGET_RECT_COMMAND",
+      "RESOLVE_CANVAS_SOURCE_RECTS_COMMAND",
+      "SCROLL_CANVAS_SOURCE_INTO_VIEW_COMMAND",
+      "CANVAS_POINTER_TARGET_COMMAND",
+      "CANVAS_ATOM_RESIZE_ACTIVITY_COMMAND",
+      "RESOLVE_CANVAS_SELECTION_TARGET_COMMAND",
+      "CAPTURE_CANVAS_VIEW_COMMAND",
+      "createInlineOwnerOutlinePath",
+      "defineCanvasBlockBoxStyleResolver",
+      "defineCanvasDomOverlayRenderer",
+      "defineCanvasNodeAdapter",
+      "normalizeCanvasColorToken",
+    ],
+    types: [
+      "CanvasPointerDoubleClickPayload",
+      "CanvasScrollAlignment",
+      "CanvasInlineContentStyle",
+      "CanvasInlinePresentationSource",
+      "CanvasInlineFocusSource",
+      "InlineOwnerOutlineRect",
+      "CanvasNodeViewportRect",
+      "CanvasTargetViewportRect",
+      "CanvasViewRaster",
+      "ScrollCanvasSourceIntoViewPayload",
+      "InlineOwnerNavigationRequest",
+      "CanvasInlineFormattingContext",
+      "CanvasTargetBorder",
+      "CanvasTargetLabel",
+      "CanvasVisualTargetAppearance",
+      "InlineCaretAction",
+      "InlineCaretPartPolicy",
+    ],
+  },
+  "@soeditor/surface-canvas/testing": {
+    values: [
+      "applyCompositionDraftWithGraphicsForTest",
+      "attachTestSurface",
+      "createCanvasContextRecorder",
+      "createCanvasFlowArtifactForTest",
+      "createCanvasSceneModelForTest",
+      "createCanvasTestEditor",
+      "createDeterministicCanvasAttachOptions",
+      "createDeterministicCanvasGraphicsProvider",
+      "createTestEditor",
+      "executeCanvasDisplayListForTest",
+      "executeCanvasTargetDisplayList",
+      "fragmentCanvasFlow",
+      "fragmentCanvasLinearFlow",
+      "getCanvasAdapterCoverageForTest",
+      "getCanvasFlowLayoutForTest",
+      "getCanvasNodeAdapterForTest",
+      "layoutEditorStateForTest",
+      "layoutEditorStateWithGraphicsForTest",
+      "projectEditorStateForTest",
+      "resolveInlineCaretActionAtOffset",
+      "validateCanvasPlacementPlanForTest",
+    ],
+    types: [],
+  },
+  "@soeditor/surface-dom": {
+    values: ["attachDomSurface"],
+    types: ["DomAttachTarget", "DomSurface"],
+  },
+  "@soeditor/surface-dom/extension": {
+    values: [
+      "DOM_CONTROLLED_COMPOSITION_UPDATE_TAG",
+      "SOEDITOR_DOM_PRESENTATION_HOST_ATTRIBUTE",
+      "SOEDITOR_DOM_PRESENTATION_PART_ATTRIBUTE",
+      "SOEDITOR_DOM_PRESENTATION_SLOT_ATTRIBUTE",
+      "SOEDITOR_INLINE_CARET_CONTENT_ATTRIBUTE",
+      "SOEDITOR_INLINE_CARET_END_ATTRIBUTE",
+      "SOEDITOR_INLINE_CARET_INTERIOR_ATTRIBUTE",
+      "SOEDITOR_INLINE_CARET_PART_ATTRIBUTE",
+      "SOEDITOR_INLINE_CARET_START_ATTRIBUTE",
+      "bindDomPresentationSlot",
+      "canComposeInlineOwnerRange",
+      "getDomPresentationSlot",
+      "registerDomInlineCaretPolicy",
+      "registerDomInlinePresentationSource",
+      "registerDomAtomResizeInteraction",
+      "resolveDomInlinePointerTarget",
+      "setDomInlineCaretOwnerTarget",
+      "setDomInlineCaretPartBoundaryTarget",
+    ],
+    types: [
+      "DomInlineCaretOwnerAccess",
+      "DomInlineDecoration",
+      "DomInlinePresentation",
+      "DomInlinePresentationSource",
+      "DomAtomResizeContribution",
+      "DomAtomResizeTarget",
+      "DomInlineCaretOwnerTarget",
+      "DomInlineCaretPolicy",
+      "InlineOwnerNavigationRequest",
+    ],
+  },
+  "@soeditor/canvaskit": {
+    values: [
+      "CanvasKitInitializationError",
+      "createCanvasKitGraphicsProvider",
+      "createOnDemandFontLoader",
+    ],
+    types: [
+      "CanvasKitGraphicsProviderOptions",
+      "FontAssetInput",
+      "OnDemandFontChunkDescriptor",
+      "OnDemandFontLoadResult",
+      "OnDemandFontLoader",
+      "OnDemandFontLoaderOptions",
+      "ParagraphFontRequirement",
+      "UnicodeRange",
+    ],
+  },
+  "@soeditor/canvaskit/testing": {
+    values: [
+      "TEST_CJK_FONT_FAMILY",
+      "TEST_FONT_FAMILY",
+      "TEST_FONT_ID",
+      "createSoftwareSurfaceCanvas",
+      "loadDeterministicMixedTextFonts",
+      "loadDeterministicTestFont",
+      "resolveCanvasKitWasmPath",
+    ],
+    types: [],
+  },
+  "@soeditor/testing": {
+    values: [
+      "CANVAS_PARITY_CANVASKIT_VERSION",
+      "CANVAS_PARITY_ENVIRONMENT",
+      "CANVAS_PARITY_FONT_ASSET",
+      "CANVAS_PARITY_FONT_FAMILY",
+      "CANVAS_PARITY_FONT_ID",
+      "CANVAS_PARITY_FONT_SHA256",
+      "CANVAS_PARITY_MIXED_SCRIPT_FONT",
+      "CANVAS_PARITY_MIXED_SCRIPT_FONT_ASSET",
+      "CANVAS_PARITY_MIXED_SCRIPT_FONT_FAMILY",
+      "CANVAS_PARITY_MIXED_SCRIPT_FONT_ID",
+      "CANVAS_PARITY_MIXED_SCRIPT_FONT_SHA256",
+      "CANVAS_PARITY_PROFILE_ID",
+      "CANVAS_PARITY_SCREENSHOT_OPTIONS",
+      "assertCanvasParityBrowserEnvironmentForTest",
+      "applyCompositionDraftWithGraphicsForTest",
+      "attachTestSurface",
+      "canvasParityPointAxisDeltaForTest",
+      "compareCanvasParityColorAwareNeighborhoodActiveForTest",
+      "compareCanvasParityInkShapeForTest",
+      "compareCanvasParityRegionPixelsForTest",
+      "createCanvasContextRecorder",
+      "createCanvasFlowArtifactForTest",
+      "createCanvasKitParityGraphicsProviderForTest",
+      "createCanvasParityBrowserFixtureForTest",
+      "createCanvasParityInkMaskForTest",
+      "createCanvasParitySnapshotForTest",
+      "createCanvasSceneModelForTest",
+      "createCanvasTestEditor",
+      "createDeterministicCanvasAttachOptions",
+      "createDeterministicCanvasGraphicsProvider",
+      "createTestEditor",
+      "executeCanvasDisplayListForTest",
+      "executeCanvasTargetDisplayList",
+      "fragmentCanvasFlow",
+      "fragmentCanvasLinearFlow",
+      "getCanvasAdapterCoverageForTest",
+      "getCanvasFlowLayoutForTest",
+      "getCanvasNodeAdapterForTest",
+      "layoutEditorStateForTest",
+      "layoutEditorStateWithGraphicsForTest",
+      "measureCanvasParityRegionRasterDiagnosticsForTest",
+      "measureCanvasSurfaceRasterDiagnosticsForTest",
+      "parseCanvasParityOpaqueHexBackgroundForTest",
+      "projectEditorStateForTest",
+      "relativeCanvasParityMetricDeltaForTest",
+      "resolveInlineCaretActionAtOffset",
+      "sha256Hex",
+      "snapshotCanvasDisplayListForParityTest",
+      "snapshotCanvasLayoutForParityTest",
+      "snapshotCanvasProjectionForParityTest",
+      "snapshotLexicalEditorStateForParityTest",
+      "summarizeCanvasParityInkForTest",
+      "validateCanvasPlacementPlanForTest",
+    ],
+    types: [],
+  },
+});
+test("artifact imports ignore command tags, comments and strings", () => {
+  const imports = moduleSpecifiers(`
+    const tag = "soeditor-json-import";
+    const example = 'import("not-a-module")';
+    // export * from "not-a-module"
+    import "side-effect";
+    import { runtime } from "runtime";
+    export type { Options } from "types";
+    export * from "re-export";
+    type Kind = import("type-query").Kind;
+    const load = () => import("lazy");
+  `);
+  assert.deepEqual(
+    imports,
+    new Set([
+      "side-effect",
+      "runtime",
+      "types",
+      "re-export",
+      "type-query",
+      "lazy",
+    ]),
+  );
+});
+
+test("package exports resolve as runtime and strict type consumer boundaries", async () => {
+  const packages = await workspacePackages();
+  const cores = packages.filter(
+    ({ manifest }) => manifest.name === "@soeditor/core",
+  );
+  assert.equal(
+    cores.length,
+    1,
+    "packages/* must contain exactly one @soeditor/core",
+  );
+  const core = cores[0];
+  const runtimeSpecifiers = [];
+  const typeSpecifiers = [];
+  const publicCoreSpecifiers = new Set(
+    Object.keys(core.manifest.exports).map((subpath) =>
+      packageSpecifier(core.manifest.name, subpath),
+    ),
+  );
+
+  for (const packageRecord of packages) {
+    const { directory: packageDirectory, manifest } = packageRecord;
+    assert.ok(
+      manifest.exports,
+      `${manifest.name} must declare package exports`,
+    );
+
+    const targets = exportTargets(manifest.exports);
+    assert.ok(targets.length > 0, `${manifest.name} must export an artifact`);
+
+    for (const { conditions, subpath, target } of targets) {
+      const condition = conditions.at(-1) ?? "default";
+      assert.match(
+        target,
+        /^\.\//,
+        `${manifest.name} ${subpath} ${condition} must be package-relative`,
+      );
+      const artifact = path.resolve(packageDirectory, target);
+      assert.ok(
+        artifact.startsWith(`${packageDirectory}${path.sep}`),
+        `${manifest.name} ${subpath} escapes its package directory`,
+      );
+      await access(artifact);
+      assertExportIsPackaged(manifest, subpath, target);
+    }
+
+    for (const subpath of exportedSubpaths(manifest.exports)) {
+      const subpathTargets = targets.filter(
+        (target) => target.subpath === subpath,
+      );
+      const specifier = packageSpecifier(manifest.name, subpath);
+      if (
+        subpathTargets.some(
+          ({ conditions, target }) =>
+            /\.(?:m?js)$/.test(target) &&
+            (conditions.length === 0 ||
+              conditions.includes("import") ||
+              conditions.includes("default")),
+        )
+      ) {
+        runtimeSpecifiers.push(specifier);
+      }
+      if (
+        subpathTargets.some(
+          ({ conditions, target }) =>
+            conditions.includes("types") || /\.d\.[cm]?ts$/.test(target),
+        )
+      ) {
+        typeSpecifiers.push(specifier);
+      }
+    }
+
+    for (const declaration of await declarationFiles(
+      path.join(packageDirectory, "dist"),
+    )) {
+      const relativeDeclaration = path
+        .relative(packageDirectory, declaration)
+        .split(path.sep)
+        .join("/");
+      assert.equal(
+        isTestDeclarationArtifact(relativeDeclaration),
+        false,
+        `${relativeDeclaration} is test-only source and must not be emitted into a package dist`,
+      );
+      for (const specifier of moduleSpecifiers(
+        await readFile(declaration, "utf8"),
+      )) {
+        if (
+          specifier === "@soeditor/core" ||
+          specifier.startsWith("@soeditor/core/")
+        ) {
+          assert.ok(
+            publicCoreSpecifiers.has(specifier),
+            `${path.relative(repositoryRoot, declaration)} references non-public ${specifier}`,
+          );
+        }
+      }
+    }
+  }
+
+  assertExportContracts(runtimeSpecifiers, typeSpecifiers);
+
+  const consumerRoot = await mkdtemp(
+    path.join(tmpdir(), "soeditor-package-consumer-"),
+  );
+  try {
+    await linkWorkspacePackages(consumerRoot, packages);
+    await writeFile(
+      path.join(consumerRoot, "package.json"),
+      `${JSON.stringify({ private: true, type: "module" }, null, 2)}\n`,
+    );
+    await writeRuntimeConsumer(consumerRoot, runtimeSpecifiers);
+    await runCommand(
+      process.execPath,
+      [path.join(consumerRoot, "consumer.mjs")],
+      consumerRoot,
+      "runtime package consumer",
+    );
+
+    await writeTypeConsumer(consumerRoot, typeSpecifiers);
+    const typescriptCli = path.join(
+      repositoryRoot,
+      "node_modules",
+      "typescript",
+      "bin",
+      "tsc",
+    );
+    for (const mode of ["bundler", "nodenext"]) {
+      await runCommand(
+        process.execPath,
+        [typescriptCli, "--project", `tsconfig.${mode}.json`],
+        consumerRoot,
+        `strict ${mode} type consumer`,
+      );
+    }
+  } finally {
+    await rm(consumerRoot, { recursive: true, force: true });
+  }
+});
+
+function assertExportContracts(runtimeSpecifiers, typeSpecifiers) {
+  const runtimeEntries = new Set(runtimeSpecifiers);
+  const typeEntries = new Set(typeSpecifiers);
+  const publicEntries = new Set([...runtimeEntries, ...typeEntries]);
+
+  for (const specifier of publicEntries) {
+    assert.ok(
+      Object.hasOwn(publicExportContract, specifier),
+      `${specifier} must declare its required named export contract`,
+    );
+  }
+  for (const [specifier, contract] of Object.entries(publicExportContract)) {
+    if (contract.values.length > 0) {
+      assert.ok(
+        runtimeEntries.has(specifier),
+        `${specifier} must expose a runtime entry`,
+      );
+    }
+    if (contract.types.length > 0) {
+      assert.ok(typeEntries.has(specifier), `${specifier} must expose types`);
+    }
+  }
+}
+
+function exportedSubpaths(exportsField) {
+  if (typeof exportsField === "string" || Array.isArray(exportsField)) {
+    return ["."];
+  }
+  const keys = Object.keys(exportsField);
+  return keys.some((key) => key.startsWith(".")) ? keys : ["."];
+}
+
+function packageSpecifier(packageName, subpath) {
+  return subpath === "." ? packageName : `${packageName}/${subpath.slice(2)}`;
+}
+
+function assertExportIsPackaged(manifest, subpath, target) {
+  if (!Array.isArray(manifest.files)) {
+    return;
+  }
+  const relativeTarget = target.slice(2).replaceAll("\\", "/");
+  const included = manifest.files.some((entry) => {
+    const normalized = entry.replace(/^\.\//, "").replace(/\/$/, "");
+    const wildcard = normalized.search(/[?*\[]/u);
+    const prefix = (
+      wildcard === -1 ? normalized : normalized.slice(0, wildcard)
+    ).replace(/\/$/, "");
+    return (
+      prefix.length === 0 ||
+      relativeTarget === prefix ||
+      relativeTarget.startsWith(`${prefix}/`)
+    );
+  });
+  assert.ok(
+    included,
+    `${manifest.name} ${subpath} target ${target} is excluded by package files`,
+  );
+}
+
+async function declarationFiles(directory) {
+  const files = [];
+  await collectDeclarationFiles(directory, files);
+  return files.sort();
+}
+
+function isTestDeclarationArtifact(file) {
+  return (
+    /(?:^|\/)(?:tests?|__tests__)(?:\/|$)/u.test(file) ||
+    /(?:^|\/)(?:[^/]+\.(?:test|spec|test-support)|test-helpers)\.d\.[cm]?ts$/u.test(
+      file,
+    )
+  );
+}
+
+async function collectDeclarationFiles(directory, files) {
+  let entries;
+  try {
+    entries = await readdir(directory, { withFileTypes: true });
+  } catch (error) {
+    if (error?.code === "ENOENT") {
+      return;
+    }
+    throw error;
+  }
+  for (const entry of entries) {
+    const entryPath = path.join(directory, entry.name);
+    if (entry.isDirectory()) {
+      await collectDeclarationFiles(entryPath, files);
+    } else if (/\.d\.[cm]?ts$/.test(entry.name)) {
+      files.push(entryPath);
+    }
+  }
+}
+
+async function linkWorkspacePackages(consumerRoot, packages) {
+  const nodeModules = path.join(consumerRoot, "node_modules");
+  await mkdir(nodeModules, { recursive: true });
+  for (const { directory, manifest } of packages) {
+    const link = path.join(nodeModules, ...manifest.name.split("/"));
+    await mkdir(path.dirname(link), { recursive: true });
+    await symlink(directory, link, "dir");
+  }
+  await symlink(
+    path.join(packagesRoot, "soeditor-core", "node_modules", "lexical"),
+    path.join(nodeModules, "lexical"),
+    "dir",
+  );
+}
+
+async function writeRuntimeConsumer(consumerRoot, specifiers) {
+  const source = `const entries = ${JSON.stringify([...new Set(specifiers)].sort())};
+const requiredExports = ${JSON.stringify(publicExportContract)};
+for (const entry of entries) {
+  const module = await import(entry);
+  for (const name of requiredExports[entry].values) {
+    if (!Object.hasOwn(module, name) || module[name] === undefined) {
+      throw new TypeError(\`\${entry} must export runtime value \${name}\`);
+    }
+  }
+  const actualNames = Object.keys(module).sort();
+  const expectedNames = [...requiredExports[entry].values].sort();
+  if (JSON.stringify(actualNames) !== JSON.stringify(expectedNames)) {
+    throw new TypeError(
+      \`\${entry} public runtime exports changed. Expected \${expectedNames.join(", ")}; received \${actualNames.join(", ")}\`,
+    );
+  }
+}
+for (const internal of ["@soeditor/core/src/index.js", "@soeditor/core/dist/index.js"]) {
+  try {
+    await import(internal);
+  } catch (error) {
+    if (error?.code === "ERR_PACKAGE_PATH_NOT_EXPORTED") {
+      continue;
+    }
+    throw error;
+  }
+  throw new Error(\`Core internal path must not be exported: \${internal}\`);
+}
+`;
+  await writeFile(path.join(consumerRoot, "consumer.mjs"), source);
+}
+
+async function writeTypeConsumer(consumerRoot, specifiers) {
+  const imports = [...new Set(specifiers)]
+    .sort()
+    .map((specifier, entryIndex) => {
+      const contract = publicExportContract[specifier];
+      const valueImports = contract.values
+        .map((name, nameIndex) => `${name} as Value${entryIndex}_${nameIndex}`)
+        .join(", ");
+      const typeImports = contract.types
+        .map((name, nameIndex) => `${name} as Type${entryIndex}_${nameIndex}`)
+        .join(", ");
+      return [
+        valueImports.length === 0
+          ? ""
+          : `import { ${valueImports} } from ${JSON.stringify(specifier)};`,
+        typeImports.length === 0
+          ? ""
+          : `import type { ${typeImports} } from ${JSON.stringify(specifier)};`,
+        contract.values.length === 0
+          ? ""
+          : `void [${contract.values.map((_, nameIndex) => `Value${entryIndex}_${nameIndex}`).join(", ")}];`,
+      ]
+        .filter(Boolean)
+        .join("\n");
+    })
+    .join("\n");
+  const source = `${imports}
+
+// @ts-expect-error Core source paths are not public package exports.
+import * as ForbiddenCoreSource from "@soeditor/core/src/index.js";
+void ForbiddenCoreSource;
+// @ts-expect-error Core dist paths are not public package exports.
+import * as ForbiddenCoreDist from "@soeditor/core/dist/index.js";
+void ForbiddenCoreDist;
+`;
+  await writeFile(path.join(consumerRoot, "consumer.ts"), source);
+  await Promise.all(
+    [
+      "public-api-consumer.ts",
+      "public-extension-api-consumer.ts",
+      "public-testing-api-consumer.ts",
+    ].map((fixture) =>
+      copyFile(
+        path.join(repositoryRoot, "tests/fixtures", fixture),
+        path.join(consumerRoot, fixture),
+      ),
+    ),
+  );
+
+  const common = {
+    target: "ES2022",
+    lib: ["ES2022", "DOM", "DOM.Iterable", "ESNext.Disposable"],
+    strict: true,
+    noUncheckedIndexedAccess: true,
+    exactOptionalPropertyTypes: true,
+    verbatimModuleSyntax: true,
+    isolatedModules: true,
+    skipLibCheck: false,
+    noEmit: true,
+    types: [],
+  };
+  for (const [mode, compilerOptions] of [
+    ["bundler", { ...common, module: "ESNext", moduleResolution: "Bundler" }],
+    [
+      "nodenext",
+      { ...common, module: "NodeNext", moduleResolution: "NodeNext" },
+    ],
+  ]) {
+    await writeFile(
+      path.join(consumerRoot, `tsconfig.${mode}.json`),
+      `${JSON.stringify({ compilerOptions, include: ["*.ts"] }, null, 2)}\n`,
+    );
+  }
+}
+
+async function runCommand(command, args, cwd, label) {
+  try {
+    await execFileAsync(command, args, {
+      cwd,
+      maxBuffer: 10 * 1024 * 1024,
+    });
+  } catch (error) {
+    const output = [error.stdout, error.stderr].filter(Boolean).join("\n");
+    assert.fail(`${label} failed${output.length === 0 ? "" : `:\n${output}`}`);
+  }
+}

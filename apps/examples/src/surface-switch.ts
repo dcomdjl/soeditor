@@ -1,0 +1,82 @@
+import { isEditorComposing, type EditorSurface } from "@soeditor/core";
+import type { createEditor } from "@soeditor/core";
+import { mountDom } from "./basic-dom.js";
+import type { prepareCanvas } from "./basic-canvas.js";
+
+export function createSession(
+  editor: ReturnType<typeof createEditor>,
+  root: HTMLElement,
+  report: (message: string) => void,
+) {
+  const lifetime = new AbortController();
+  const { signal } = lifetime;
+  let canvas: Awaited<ReturnType<typeof prepareCanvas>> | undefined;
+  let surface: EditorSurface | undefined;
+  let pending: Promise<void> | undefined;
+
+  async function close() {
+    if (!surface) return;
+    const previous = surface;
+    surface = undefined;
+    previous.dispose();
+    await previous.closed;
+  }
+
+  async function attach(kind: EditorSurface["kind"]) {
+    if (surface?.kind === kind) return;
+    // Keep the current editor mounted while fetching fonts and WASM.
+    if (kind === "canvas" && !canvas) {
+      const { prepareCanvas } = await import("./basic-canvas.js");
+      signal.throwIfAborted();
+      canvas = await prepareCanvas(signal);
+    }
+    signal.throwIfAborted();
+    if (isEditorComposing(editor)) throw new Error("请先完成输入法组词。");
+    await close();
+    signal.throwIfAborted();
+    root.dataset.mode = kind;
+    const mounted =
+      kind === "dom"
+        ? mountDom(editor, root)
+        : canvas!.mount(editor, root, () =>
+            report("Canvas 渲染失败，请检查字体覆盖范围。"),
+          );
+    surface = mounted;
+    void mounted.closed.then(() => {
+      if (surface === mounted) {
+        surface = undefined;
+        report("编辑区已关闭，请重新挂载。");
+      }
+    });
+    await mounted.ready;
+  }
+
+  return {
+    get current() {
+      return surface;
+    },
+    switchTo(kind: EditorSurface["kind"]) {
+      if (pending || signal.aborted) throw new Error("当前无法切换编辑方式。");
+      pending = attach(kind).finally(() => {
+        pending = undefined;
+      });
+      return pending;
+    },
+    async dispose() {
+      lifetime.abort();
+      try {
+        await pending;
+      } finally {
+        try {
+          await close();
+        } finally {
+          try {
+            editor.dispose();
+          } finally {
+            canvas?.dispose();
+          }
+        }
+      }
+    },
+  };
+}
