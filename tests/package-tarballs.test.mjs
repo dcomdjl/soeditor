@@ -17,6 +17,10 @@ import { fileURLToPath } from "node:url";
 const execFileAsync = promisify(execFile);
 const repositoryRoot = fileURLToPath(new URL("../", import.meta.url));
 const libraryPackages = Object.freeze([
+  ["@soeditor/pages", "soeditor-pages"],
+  ["@soeditor/ruler", "soeditor-ruler"],
+  ["@soeditor/image", "soeditor-image"],
+  ["@soeditor/outline", "soeditor-outline"],
   ["@soeditor/core", "soeditor-core"],
   ["@soeditor/link", "soeditor-link"],
   ["@soeditor/list", "soeditor-list"],
@@ -197,6 +201,21 @@ test("packed public packages install and execute without workspace state", async
 function packedConsumerSource() {
   return `
 const entries = [
+  "@soeditor/image",
+  "@soeditor/image/plugins/toolbar",
+  "@soeditor/image/plugins/caption",
+  "@soeditor/image/plugins/interaction",
+  "@soeditor/image/plugins/resize",
+  "@soeditor/image/ui/dom",
+  "@soeditor/pages",
+  "@soeditor/pages/plugins/pages",
+  "@soeditor/pages/ui/dom",
+  "@soeditor/ruler",
+  "@soeditor/ruler/plugins/ruler",
+  "@soeditor/ruler/ui/dom",
+  "@soeditor/outline",
+  "@soeditor/outline/plugins/outline",
+  "@soeditor/outline/ui/dom",
   "@soeditor/toolbar",
   "@soeditor/word-selection",
   "@soeditor/toolbar/ui/dom",

@@ -26,7 +26,7 @@ test("every package has an indexed README and examples use public APIs", async (
       intro.includes(`](https://dcomdjl.github.io/soeditor/${suffix})`),
       readme,
     );
-    for (const example of ["dom", "canvas", "rich"]) {
+    for (const example of ["dom", "canvas", "rich", "pages"]) {
       const query = "?example=" + example + (suffix ? "&lang=en" : "");
       assert.ok(
         intro.includes(`](https://dcomdjl.github.io/soeditor/${query})`),
@@ -47,6 +47,8 @@ test("every package has an indexed README and examples use public APIs", async (
       "basic-canvas",
       "surface-switch",
       "rich-text",
+      "paged",
+      "page-document",
     ])
       assert.ok(intro.includes(`./apps/examples/src/${example}.ts`));
   }

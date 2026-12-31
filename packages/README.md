@@ -19,3 +19,12 @@
 | [@soeditor/word-selection](./soeditor-word-selection/README.md) | 双击选词与词边界                     |
 | [@soeditor/search](./soeditor-search/README.md)                 | 查找、高亮与替换                     |
 | [@soeditor/toolbar](./soeditor-toolbar/README.md)               | 选区浮动工具栏的定位、焦点和键盘操作 |
+
+## 分页文档
+
+| 包                                                | 用途                           |
+| ------------------------------------------------- | ------------------------------ |
+| [@soeditor/pages](./soeditor-pages/README.md)     | 纸张、节、页眉页脚、页码与分页 |
+| [@soeditor/ruler](./soeditor-ruler/README.md)     | 页边距、段落缩进和交互式标尺   |
+| [@soeditor/image](./soeditor-image/README.md)     | 图片插入、缩放、环绕和图注     |
+| [@soeditor/outline](./soeditor-outline/README.md) | 标题树、导航和章节操作         |

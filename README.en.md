@@ -1,23 +1,26 @@
 # Soeditor
 
-[Rich text demo](https://dcomdjl.github.io/soeditor/?example=rich&lang=en) · [简体中文](./README.md) · [Source](./apps/examples/src/main.ts)
+[Page editor](https://dcomdjl.github.io/soeditor/?example=pages&lang=en) · [Rich text](https://dcomdjl.github.io/soeditor/?example=rich&lang=en) · [简体中文](./README.md) · [Source](./apps/examples/src/main.ts)
 
 Soeditor is a document editor built on Lexical. Switch between native DOM editing and Canvas rendering without losing your document, selection or undo history. CanvasKit and SkParagraph handle text layout and drawing on Canvas.
 
-[![Format a word with the floating toolbar](./docs/example-en.png)](https://dcomdjl.github.io/soeditor/?example=rich&lang=en)
+[![A4 document with a ruler, outline and editable illustration](./docs/example-en.png)](https://dcomdjl.github.io/soeditor/?example=pages&lang=en)
 
 ## Try it
+
+In the [page editor](https://dcomdjl.github.io/soeditor/?example=pages&lang=en), choose “A hand-drawn map” in the outline to jump to the second page. Drag a ruler handle to adjust a margin. Switch to DOM to edit the same document as continuous sections. Local images stay in the tab. The copied JSON references temporary URLs for those images.
 
 In the [rich text editor](https://dcomdjl.github.io/soeditor/?example=rich&lang=en), double-click “weekend” and apply italics. Switch to Canvas, replace both occurrences of “ferry” with “boat”, then switch back to DOM and undo the replacement.
 
 Open the [mode switching example](https://dcomdjl.github.io/soeditor/?lang=en). Select “Hello”, choose **Canvas** in the editor toolbar, and type a replacement. Switch back to **DOM** and click **Undo**. Expand **Inspect document JSON** to see or copy the current Lexical document.
 
-| Example                                                                   | Source                                                                                  |
-| ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| [Rich text](https://dcomdjl.github.io/soeditor/?example=rich&lang=en)     | [Format text, edit links and lists, find and replace](./apps/examples/src/rich-text.ts) |
-| [Switch modes](https://dcomdjl.github.io/soeditor/?lang=en)               | [Switch surfaces and release resources](./apps/examples/src/surface-switch.ts)          |
-| [DOM only](https://dcomdjl.github.io/soeditor/?example=dom&lang=en)       | [Mount a native editing surface](./apps/examples/src/basic-dom.ts)                      |
-| [Canvas only](https://dcomdjl.github.io/soeditor/?example=canvas&lang=en) | [Load fonts and WebAssembly](./apps/examples/src/basic-canvas.ts)                       |
+| Example                                                                   | Source                                                                                                                         |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| [Pages](https://dcomdjl.github.io/soeditor/?example=pages&lang=en)        | [Page controls, rulers and navigation](./apps/examples/src/paged.ts) · [Sample document](./apps/examples/src/page-document.ts) |
+| [Rich text](https://dcomdjl.github.io/soeditor/?example=rich&lang=en)     | [Format text, edit links and lists, find and replace](./apps/examples/src/rich-text.ts)                                        |
+| [Switch modes](https://dcomdjl.github.io/soeditor/?lang=en)               | [Switch surfaces and release resources](./apps/examples/src/surface-switch.ts)                                                 |
+| [DOM only](https://dcomdjl.github.io/soeditor/?example=dom&lang=en)       | [Mount a native editing surface](./apps/examples/src/basic-dom.ts)                                                             |
+| [Canvas only](https://dcomdjl.github.io/soeditor/?example=canvas&lang=en) | [Load fonts and WebAssembly](./apps/examples/src/basic-canvas.ts)                                                              |
 
 Switching the interface language keeps your edits. Opening a different example or reloading the page starts a fresh document.
 
@@ -50,6 +53,10 @@ await surface.ready;
 ```
 
 When the component unmounts, call `surface.dispose()`, await `surface.closed`, then call `editor.dispose()`.
+
+## Paginated documents
+
+Use `PagesExtension` with `RulerExtension`, `ImageExtension` and `OutlineExtension`. Create a `PageSectionNode` for each logical section. Paper size, margins, running headers and page number fields belong to the section. Canvas derives the physical pages and page numbers as you edit. Read `getPagesLayoutSummary(editor)` for the accepted page count. DOM shows field labels instead of calculated page numbers.
 
 ## Rich text extensions
 

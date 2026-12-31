@@ -1,0 +1,76 @@
+{
+  "name": "@soeditor/image",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./plugins/toolbar": {
+      "types": "./dist/plugins/toolbar/index.d.ts",
+      "import": "./dist/plugins/toolbar/index.js"
+    },
+    "./plugins/resize": {
+      "types": "./dist/plugins/resize/index.d.ts",
+      "import": "./dist/plugins/resize/index.js"
+    },
+    "./ui/dom": {
+      "types": "./dist/ui/dom/index.d.ts",
+      "import": "./dist/ui/dom/index.js"
+    },
+    "./ui/styles.css": "./dist/ui/styles.css",
+    "./plugins/interaction": {
+      "types": "./dist/plugins/interaction/index.d.ts",
+      "import": "./dist/plugins/interaction/index.js"
+    },
+    "./plugins/caption": {
+      "types": "./dist/plugins/caption/index.d.ts",
+      "import": "./dist/plugins/caption/index.js"
+    }
+  },
+  "sideEffects": [
+    "./dist/styles.css",
+    "./dist/ui/styles.css"
+  ],
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup src/index.ts src/plugins/toolbar/index.ts src/plugins/interaction/index.ts src/plugins/resize/index.ts src/plugins/caption/index.ts src/ui/dom/index.ts --format esm --sourcemap --clean && tsc --project tsconfig.build.json && node --input-type=module --eval \"import { copyFileSync, mkdirSync } from 'node:fs'; copyFileSync('src/presentation/styles.css', 'dist/styles.css'); mkdirSync('dist/ui', { recursive: true }); copyFileSync('src/ui/dom/styles.css', 'dist/ui/styles.css');\" && node ../../scripts/copy-package-legal-files.mjs",
+    "dev": "node ../../scripts/watch-package.mjs --copy src/presentation/styles.css dist/styles.css --copy src/ui/dom/styles.css dist/ui/styles.css",
+    "dev:js": "tsup src/index.ts src/plugins/toolbar/index.ts src/plugins/interaction/index.ts src/plugins/resize/index.ts src/plugins/caption/index.ts src/ui/dom/index.ts --format esm --sourcemap --watch",
+    "dev:types": "tsc --project tsconfig.build.json --watch --preserveWatchOutput",
+    "prepack": "pnpm --workspace-root exec turbo run build --filter=@soeditor/image",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test:browser": "vitest run --config vitest.browser.config.ts"
+  },
+  "dependencies": {
+    "@lexical/html": "0.54.0",
+    "@soeditor/core": "workspace:*",
+    "@soeditor/surface-canvas": "workspace:*",
+    "@soeditor/surface-dom": "workspace:*",
+    "@soeditor/toolbar": "workspace:*"
+  },
+  "peerDependencies": {
+    "lexical": "0.54.0"
+  },
+  "devDependencies": {
+    "@lexical/extension": "0.54.0",
+    "@lexical/history": "0.54.0",
+    "@soeditor/testing": "workspace:*",
+    "@vitest/browser-playwright": "5.1.2",
+    "happy-dom": "21.0.4",
+    "lexical": "0.54.0",
+    "playwright": "1.65.1",
+    "tsup": "9.0.0",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  },
+  "license": "Apache-2.0"
+}

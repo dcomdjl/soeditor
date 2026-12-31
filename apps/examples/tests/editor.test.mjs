@@ -310,3 +310,261 @@ test("rich text: search and replace across modes uses the same history", async (
     .filter({ hasText: "1 / 1" })
     .waitFor();
 });
+
+async function openPages(t, lang = "en") {
+  const page = await open(t, "?example=pages&lang=" + lang);
+  await ready(page, "canvas");
+  await page
+    .locator("#pages-count")
+    .filter({ hasText: lang === "en" ? "2 pages" : "共 2 页" })
+    .waitFor();
+  return page;
+}
+
+async function dragHandle(page, selector, dx, dy) {
+  const handle = page.locator(selector);
+  await handle.waitFor();
+  const box = await handle.boundingBox();
+  assert.ok(box);
+  const x = box.x + box.width / 2,
+    y = box.y + box.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + dx, y + dy, { steps: 8 });
+  await page.mouse.up();
+}
+
+test("pages: outline scrolls to an offscreen heading and follows edits across surfaces", async (t) => {
+  const page = await openPages(t);
+  assert.equal(await page.locator("#headings button").count(), 6);
+  await page.locator("#headings button").nth(4).click();
+  await page.waitForFunction(() => {
+    const second = document.querySelectorAll(
+      "#editor canvas[data-soeditor-canvas-target]",
+    )[1];
+    const host = document.querySelector("#editor").getBoundingClientRect();
+    return (
+      second &&
+      second.getBoundingClientRect().top < host.top + 80 &&
+      second.getBoundingClientRect().bottom > host.top
+    );
+  });
+  await page.keyboard.insertText("Updated ");
+  await page
+    .locator("#headings button[aria-current]")
+    .filter({ hasText: "Updated A hand-drawn map" })
+    .waitFor();
+  await page.locator('[data-kind="dom"]').click();
+  await ready(page, "dom");
+  assert.equal(await page.locator(".soeditor-page").count(), 2);
+  assert.equal(await page.locator("#pages-count").textContent(), "Continuous");
+  await page
+    .locator("#editor h2")
+    .filter({ hasText: "Updated A hand-drawn map" })
+    .waitFor();
+  await page.locator("#undo").click();
+  await page
+    .locator("#headings button")
+    .filter({ hasText: "Updated" })
+    .waitFor({ state: "detached" });
+  await page.locator("#headings button").first().click();
+  await page.locator('[data-kind="canvas"]').click();
+  await ready(page, "canvas");
+  await page.locator("#headings button").nth(1).click();
+  await page.locator("#page-break").click();
+  await page.locator("#pages-count").filter({ hasText: "3 pages" }).waitFor();
+  await page.locator("#undo").click();
+  await page.locator("#pages-count").filter({ hasText: "2 pages" }).waitFor();
+  await page.locator("#section-break").click();
+  await page.locator("#pages-count").filter({ hasText: "3 pages" }).waitFor();
+  await page.locator('[data-kind="dom"]').click();
+  await ready(page, "dom");
+  assert.equal(await page.locator(".soeditor-page").count(), 3);
+});
+
+test("pages: paper presets, zoom, ruler drag and keyboard changes preserve logical margins", async (t) => {
+  const page = await openPages(t);
+  const slider = '[data-ruler-handle="page-margin-left"]';
+  const margin = page.locator(slider);
+  const initial = Number(await margin.getAttribute("aria-valuenow"));
+  await dragHandle(page, slider, 32, 0);
+  await page.waitForFunction(
+    () => document.querySelector("#margins").value === "custom",
+  );
+  const changed = Number(await margin.getAttribute("aria-valuenow"));
+  assert.ok(changed > initial);
+  await page.locator("#zoom").selectOption("75");
+  await page.waitForFunction(
+    () =>
+      Math.abs(
+        document.querySelector("#editor canvas").getBoundingClientRect().width -
+          596,
+      ) < 2,
+  );
+  assert.equal(Number(await margin.getAttribute("aria-valuenow")), changed);
+  await page.locator("#page-size").selectOption("Letter");
+  await page.waitForFunction(
+    () =>
+      Math.abs(
+        document.querySelector("#editor canvas").getBoundingClientRect().width -
+          612,
+      ) < 2,
+  );
+  await page.locator("#margins").selectOption("narrow");
+  await page.locator('[data-kind="dom"]').click();
+  await ready(page, "dom");
+  const widths = await page
+    .locator(".soeditor-page")
+    .evaluateAll((nodes) =>
+      nodes.map((n) => Math.round(n.getBoundingClientRect().width)),
+    );
+  assert.deepEqual(widths, [612, 612]);
+  assert.ok(
+    Math.abs(Number(await margin.getAttribute("aria-valuenow")) - 1.27) < 0.01,
+  );
+  await margin.press("ArrowRight");
+  await page.waitForFunction(
+    () => document.querySelector("#margins").value === "custom",
+  );
+  await page.locator("#ruler-toggle").click();
+  assert.equal(await margin.count(), 0);
+  await page.locator("#ruler-toggle").click();
+  await margin.waitFor();
+  await page.locator("#language").click();
+  assert.equal(await margin.getAttribute("aria-label"), "左页边距");
+});
+
+test("pages: local image insertion rejects spoofed files, supports undo and never uploads", async (t) => {
+  const page = await openPages(t);
+  const outbound = [];
+  page.on("request", (request) => {
+    if (request.method() !== "GET" || request.url().startsWith("https:"))
+      outbound.push(request.url());
+  });
+  const picker = page.locator("#photo");
+  await picker.setInputFiles({
+    name: "bad.png",
+    mimeType: "image/png",
+    buffer: Buffer.from("<svg></svg>"),
+  });
+  await page.locator("#page-message").filter({ hasText: "PNG" }).waitFor();
+  await page.locator("#headings button").nth(1).click();
+  const png = await page.locator("#headings").screenshot();
+  await picker.setInputFiles({
+    name: "sample.png",
+    mimeType: "image/png",
+    buffer: png,
+  });
+  await page.locator("#insert-photo:enabled").waitFor();
+  await page.locator("#undo:enabled").waitFor();
+  await page.locator('[data-kind="dom"]').click();
+  await ready(page, "dom");
+  const inserted = page.locator('#editor img[src^="blob:"]');
+  await inserted.waitFor();
+  assert.equal(await inserted.evaluate((el) => el.naturalWidth > 0), true);
+  await page.locator("#undo").click();
+  await inserted.waitFor({ state: "detached" });
+  await page.locator("#redo").click();
+  await inserted.waitFor();
+  assert.deepEqual(outbound, []);
+});
+
+test("pages: resize handles commit exactly one image size per drag in DOM and Canvas", async (t) => {
+  const page = await openPages(t);
+  await page.locator('[data-kind="dom"]').click();
+  await ready(page, "dom");
+  const image = page.locator("#editor img").first();
+  await image.click();
+  const width = async () => (await image.boundingBox()).width;
+  const initial = await width();
+  await dragHandle(page, '[data-soeditor-dom-resize-handle="se"]', -70, -21);
+  const first = await width();
+  assert.ok(first < initial - 45);
+  await page.locator('[data-kind="canvas"]').click();
+  await ready(page, "canvas");
+  await dragHandle(page, '[data-soeditor-atom-resize-handle="se"]', -60, -18);
+  await page.locator('[data-kind="dom"]').click();
+  await ready(page, "dom");
+  assert.ok((await width()) < first - 35);
+  await page.locator("#undo").click();
+  await page.waitForFunction(
+    (expected) =>
+      Math.abs(
+        document.querySelector("#editor img").getBoundingClientRect().width -
+          expected,
+      ) < 2,
+    first,
+  );
+  await page.locator("#undo").click();
+  await page.waitForFunction(
+    (expected) =>
+      Math.abs(
+        document.querySelector("#editor img").getBoundingClientRect().width -
+          expected,
+      ) < 2,
+    initial,
+  );
+});
+
+test("pages: mobile outline and fit-to-width work in both modes", async (t) => {
+  const page = await openPages(t, "zh");
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.locator("#page-outline").waitFor({ state: "hidden" });
+  assert.equal(await page.locator("#ruler-toggle").isVisible(), false);
+  await page.locator("#outline-toggle").click();
+  await page.locator("#headings button").last().click();
+  await page.locator("#page-outline").waitFor({ state: "hidden" });
+  for (const [mode, selector] of [
+    ["canvas", "canvas"],
+    ["dom", ".soeditor-page"],
+  ]) {
+    if (mode === "dom") await page.locator('[data-kind="dom"]').click();
+    await ready(page, mode);
+    await page.waitForFunction(
+      (sel) =>
+        document.querySelector("#editor " + sel).getBoundingClientRect()
+          .width <= document.querySelector("#editor").clientWidth,
+      selector,
+    );
+    assert.ok(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+  }
+});
+
+test("pages: automatic overflow repaginates, undo restores page count, and header edits stay out of body text", async (t) => {
+  const page = await openPages(t);
+  await page.locator("#headings button").nth(2).click();
+  await page.keyboard.insertText("Along the coast. ".repeat(140));
+  await page.waitForFunction(
+    () =>
+      Number.parseInt(document.querySelector("#pages-count").textContent) > 2,
+  );
+  await page.locator("#undo").click();
+  await page.locator("#pages-count").filter({ hasText: "2 pages" }).waitFor();
+  await page.locator("#headings button").first().click();
+  const paper = page
+    .locator("#editor canvas[data-soeditor-canvas-target]")
+    .first();
+  await page.waitForFunction(
+    () =>
+      document.querySelector("#editor canvas").getBoundingClientRect().top >=
+      document.querySelector("#editor").getBoundingClientRect().top,
+  );
+  await paper.dblclick({ position: { x: 109, y: 48 } });
+  await page.keyboard.insertText("Journal");
+  await page.keyboard.press("Escape");
+  await page.locator('[data-kind="dom"]').click();
+  await ready(page, "dom");
+  await page
+    .locator("[data-soeditor-page-header]")
+    .first()
+    .filter({ hasText: "Journal" })
+    .waitFor();
+  assert.doesNotMatch(
+    await page.locator(".soeditor-page-content").first().innerText(),
+    /Journal/,
+  );
+});

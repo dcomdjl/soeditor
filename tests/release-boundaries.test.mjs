@@ -32,6 +32,11 @@ const runtimeNames = new Set([
   "canvaskit",
   "testing",
   "examples",
+  "pages",
+  "ruler",
+  "image",
+  "outline",
+
   "link",
   "list",
   "search",
@@ -66,7 +71,7 @@ function checkPath(file) {
   );
   assert.match(
     file,
-    /^(?:scripts\/example-gitleaks\.toml|LICENSE|NOTICE|\.gitignore|\.prettierignore|\.env\.example)$|\.(?:ts|mjs|json|html|css|md|ya?ml|txt|png)$/,
+    /^(?:apps\/examples\/src\/coast\.svg|scripts\/example-gitleaks\.toml|LICENSE|NOTICE|\.gitignore|\.prettierignore|\.env\.example)$|\.(?:ts|mjs|json|html|css|md|ya?ml|txt|png)$/,
   );
   if (file.endsWith(".png"))
     assert.match(
@@ -95,6 +100,13 @@ async function checkFile(file) {
   assert.ok((await lstat(file)).isFile(), "Expected regular file: " + file);
   if (/\.(?:png|wasm|woff2?)$/.test(file)) return;
   const bytes = await readFile(file);
+  if (file.endsWith(".svg")) {
+    assert.deepEqual(bytes, await readFile("apps/examples/src/coast.svg"));
+    assert.doesNotMatch(
+      bytes.toString("utf8"),
+      /<(?:script|foreignObject|image)\b|\son\w+\s*=|href="(?!#)/i,
+    );
+  }
   assert.ok(!bytes.includes(0), "Unexpected binary: " + file);
   checkText(new TextDecoder("utf-8", { fatal: true }).decode(bytes), file);
 }
@@ -129,7 +141,7 @@ test("distribution files do not disclose local paths or private modules", async 
       else
         assert.match(
           file,
-          /\.(?:js|html|css|md|json|txt|woff2|wasm)$|\/(?:NOTICE|LICENSE)$/,
+          /\.(?:js|html|css|md|json|txt|woff2|wasm)$|\/assets\/coast-[a-zA-Z0-9_-]+\.svg$|\/(?:NOTICE|LICENSE)$/,
         );
       await checkFile(file);
     }
@@ -141,6 +153,7 @@ test("the release checks reject credentials, unreviewed binaries and internal pa
     "apps/examples/.env.local",
     "packages/key.pem",
     "docs/extra.png",
+    "apps/examples/src/other.svg",
     "docs/file.pdf",
     "backup/internal.json",
   ])

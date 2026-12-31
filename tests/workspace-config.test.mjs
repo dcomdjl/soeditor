@@ -177,10 +177,18 @@ test("discovered packages follow their declared workspace package policy", async
     );
     if (kind === "product") {
       assert.equal(manifest.peerDependencies.lexical, LEXICAL_VERSION);
-      assert.equal(
-        manifest.dependencies["@soeditor/surface-canvas"],
-        "workspace:*",
-      );
+      if (manifest.name === "@soeditor/outline") {
+        assert.deepEqual(
+          Object.keys(manifest.dependencies).filter((name) =>
+            name.startsWith("@soeditor/"),
+          ),
+          [],
+        );
+      } else
+        assert.equal(
+          manifest.dependencies["@soeditor/surface-canvas"],
+          "workspace:*",
+        );
       assert.ok(!manifest.dependencies["@soeditor/testing"]);
     } else if (kind === "host") {
       assert.equal(manifest.name, "@soeditor/toolbar");
@@ -267,6 +275,10 @@ test("the source preview contains only the approved library packages and one exa
   const libraries = await workspacePackageManifests();
   const expected = [
     "canvaskit",
+    "pages",
+    "ruler",
+    "image",
+    "outline",
     "core",
     "render-kernel",
     "surface-canvas",

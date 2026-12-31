@@ -1,0 +1,84 @@
+.soeditor-image {
+  position: relative;
+  display: inline-block;
+  inline-size: var(--soeditor-image-width);
+  aspect-ratio: var(--soeditor-image-ratio);
+  vertical-align: middle;
+  line-height: 0;
+}
+.soeditor-image > [data-soeditor-image-content] {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: var(--soeditor-image-ratio);
+  block-size: auto;
+  border: var(
+      --soeditor-image-item-border-width,
+      var(--soeditor-image-border-width, 1px)
+    )
+    solid
+    var(--soeditor-image-item-border, var(--soeditor-image-border, #cbd5e1));
+  border-radius: var(
+    --soeditor-image-item-radius,
+    var(--soeditor-image-radius, 4px)
+  );
+  background: var(--soeditor-image-surface, #fff);
+  box-sizing: border-box;
+}
+.soeditor-image:hover > [data-soeditor-image-content] {
+  border-color: var(--soeditor-image-hover-border, #2563eb);
+}
+.soeditor-image[data-soeditor-image-selected]:not(
+    [data-soeditor-image-resizable]
+  )
+  > [data-soeditor-image-content] {
+  outline: var(--soeditor-image-focus-width, 2px) solid
+    var(--soeditor-image-focus-color, #2563eb);
+  outline-offset: var(--soeditor-image-focus-offset, 2px);
+}
+.soeditor-image-figure {
+  margin-block: var(--soeditor-image-figure-margin, 8px);
+  margin-inline: 0;
+  clear: both;
+}
+.soeditor-image-figure[data-image-alignment="center"] {
+  margin-inline: auto;
+}
+.soeditor-image-figure[data-image-alignment="end"] {
+  margin-inline-start: auto;
+}
+.soeditor-image-figure[data-image-placement="wrap-text"] {
+  clear: none;
+  margin-block: var(--soeditor-image-figure-margin, 8px);
+}
+.soeditor-image-figure[data-image-placement="wrap-text"][data-image-alignment="start"] {
+  float: inline-start;
+  margin-inline-start: 0;
+  margin-inline-end: var(--soeditor-image-wrap-margin, 12px);
+}
+.soeditor-image-figure[data-image-placement="wrap-text"][data-image-alignment="end"] {
+  float: inline-end;
+  margin-inline-start: var(--soeditor-image-wrap-margin, 12px);
+  margin-inline-end: 0;
+}
+.soeditor-image-figure > .soeditor-image {
+  inline-size: 100%;
+}
+.soeditor-image-caption {
+  margin-block-start: var(--soeditor-image-caption-gap, 4px);
+  text-align: center;
+  line-height: inherit;
+}
+.soeditor-image-caption > [data-soeditor-inline-caret-content] {
+  display: block;
+  min-block-size: 1lh;
+}
+.soeditor-image-figure[data-image-caption-visible="false"]
+  > .soeditor-image-caption {
+  display: none;
+}
+@media (forced-colors: active) {
+  .soeditor-image > [data-soeditor-image-content] {
+    border-color: CanvasText;
+    outline-color: CanvasText;
+  }
+}

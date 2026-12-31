@@ -36,6 +36,7 @@
           >Soeditor
         </div>
         <nav aria-label="示例">
+          <a href="?example=pages" data-example="pages">分页文档</a>
           <a href="?example=rich" data-example="rich">富文本编辑器</a>
           <a href="./" data-example="switch">双模式切换</a>
           <a href="?example=dom" data-example="dom">基础 DOM</a>
@@ -150,10 +151,54 @@
             </div>
           </form>
         </dialog>
-        <div class="paper"><div id="editor" aria-label="正文"></div></div>
+        <div id="page-tools" hidden>
+          <button id="outline-toggle" aria-controls="page-outline">大纲</button>
+          <button id="ruler-toggle" aria-pressed="true">标尺</button>
+          <select id="page-size" aria-label="纸张大小">
+            <option>A4</option>
+            <option>Letter</option>
+          </select>
+          <select id="margins" aria-label="页边距">
+            <option value="normal">普通边距</option>
+            <option value="moderate" selected>适中边距</option>
+            <option value="narrow">窄边距</option>
+            <option value="custom" disabled>自定义边距</option>
+          </select>
+          <button id="page-break">分页符</button>
+          <button id="section-break">分节符</button>
+          <button id="insert-photo">插入图片</button>
+          <input
+            id="photo"
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            hidden
+          />
+          <select id="zoom" aria-label="缩放">
+            <option value="fit">适宽</option>
+            <option value="50">50%</option>
+            <option value="75">75%</option>
+            <option value="100">100%</option>
+            <option value="125">125%</option>
+            <option value="150">150%</option>
+          </select>
+        </div>
+        <div id="workspace">
+          <aside id="page-outline" hidden>
+            <h2 id="outline-title">文档大纲</h2>
+            <div id="headings"></div>
+          </aside>
+          <div id="page-stage">
+            <div id="ruler-x" hidden></div>
+            <div id="sheet">
+              <div id="ruler-y" hidden></div>
+              <div class="paper"><div id="editor" aria-label="正文"></div></div>
+            </div>
+          </div>
+        </div>
+        <div id="page-message" role="alert"></div>
         <footer>
           <span id="status" role="status">正在初始化</span
-          ><span id="count"></span>
+          ><span id="pages-count"></span><span id="count"></span>
         </footer>
       </section>
       <p role="alert" id="error"></p>

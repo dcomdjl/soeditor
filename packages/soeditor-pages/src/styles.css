@@ -1,0 +1,376 @@
+/*
+ * DOM Surface: continuous paper-faithful section view.
+ *
+ * DOM never paginates into physical page rectangles, yet mirrors Canvas paper
+ * width, margins, shadow, border, paper color, corner crop marks, dynamic
+ * header/footer reserve bands, rich-text header/footer rendering, multi-column
+ * flow, and double-click region activation without JS layout measurement.
+ */
+.soeditor-page {
+  position: relative;
+  box-sizing: content-box;
+  inline-size: var(--soeditor-page-text-width);
+  margin-inline: auto;
+  padding-block-start: var(--soeditor-page-header-distance, 0px);
+  padding-block-end: var(--soeditor-page-footer-distance, 0px);
+  padding-inline: var(--soeditor-page-inset-left, 0px)
+    var(--soeditor-page-inset-right, 0px);
+  background: var(
+    --soeditor-page-section-surface,
+    var(--soeditor-page-surface, #fff)
+  );
+  box-shadow: var(--soeditor-page-shadow, none);
+  outline: var(--soeditor-page-border, none);
+  outline-offset: calc(var(--soeditor-page-border-width, 0px) / -2);
+}
+
+.soeditor-page + .soeditor-page {
+  margin-block-start: 28px;
+}
+
+/* Section break marker: shown cleanly on non-first sections (or when forced). */
+.soeditor-page-section-marker {
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+  margin-block-end: 0.5em;
+  color: var(--soeditor-page-break-color, #94a3b8);
+  font:
+    12px/1.5 system-ui,
+    sans-serif;
+  user-select: none;
+}
+
+.soeditor-page-section-marker[data-soeditor-page-section-index="0"] {
+  display: none;
+}
+
+[data-soeditor-page-section-markers="false"] .soeditor-page-section-marker {
+  display: none;
+}
+
+.soeditor-page-section-marker::before,
+.soeditor-page-section-marker::after {
+  content: "";
+  flex: 1;
+  border-block-start: 1px dashed currentColor;
+}
+
+/* Corner crop marks aligned with the paper margins (pure CSS, zero measurement). */
+.soeditor-page-crop-mark {
+  position: absolute;
+  pointer-events: none;
+  box-sizing: border-box;
+  inline-size: var(--soeditor-page-crop-mark-length, 22px);
+  block-size: var(--soeditor-page-crop-mark-length, 22px);
+  user-select: none;
+}
+
+[data-soeditor-page-crop-marks="false"] .soeditor-page-crop-mark {
+  display: none;
+}
+
+.soeditor-page-crop-mark[data-soeditor-page-crop-mark="tl"] {
+  inset-block-start: calc(
+    var(--soeditor-page-margin-top, 0px) -
+      var(--soeditor-page-crop-mark-length, 22px)
+  );
+  inset-inline-start: calc(
+    var(--soeditor-page-inset-left, 0px) -
+      var(--soeditor-page-crop-mark-length, 22px)
+  );
+  border-block-end: var(--soeditor-page-crop-mark-width, 1px) solid
+    var(--soeditor-page-crop-mark-color, #c0c0c0);
+  border-inline-end: var(--soeditor-page-crop-mark-width, 1px) solid
+    var(--soeditor-page-crop-mark-color, #c0c0c0);
+}
+
+.soeditor-page-crop-mark[data-soeditor-page-crop-mark="tr"] {
+  inset-block-start: calc(
+    var(--soeditor-page-margin-top, 0px) -
+      var(--soeditor-page-crop-mark-length, 22px)
+  );
+  inset-inline-end: calc(
+    var(--soeditor-page-inset-right, 0px) -
+      var(--soeditor-page-crop-mark-length, 22px)
+  );
+  border-block-end: var(--soeditor-page-crop-mark-width, 1px) solid
+    var(--soeditor-page-crop-mark-color, #c0c0c0);
+  border-inline-start: var(--soeditor-page-crop-mark-width, 1px) solid
+    var(--soeditor-page-crop-mark-color, #c0c0c0);
+}
+
+.soeditor-page-crop-mark[data-soeditor-page-crop-mark="bl"] {
+  inset-block-end: calc(
+    var(--soeditor-page-margin-bottom, 0px) -
+      var(--soeditor-page-crop-mark-length, 22px)
+  );
+  inset-inline-start: calc(
+    var(--soeditor-page-inset-left, 0px) -
+      var(--soeditor-page-crop-mark-length, 22px)
+  );
+  border-block-start: var(--soeditor-page-crop-mark-width, 1px) solid
+    var(--soeditor-page-crop-mark-color, #c0c0c0);
+  border-inline-end: var(--soeditor-page-crop-mark-width, 1px) solid
+    var(--soeditor-page-crop-mark-color, #c0c0c0);
+}
+
+.soeditor-page-crop-mark[data-soeditor-page-crop-mark="br"] {
+  inset-block-end: calc(
+    var(--soeditor-page-margin-bottom, 0px) -
+      var(--soeditor-page-crop-mark-length, 22px)
+  );
+  inset-inline-end: calc(
+    var(--soeditor-page-inset-right, 0px) -
+      var(--soeditor-page-crop-mark-length, 22px)
+  );
+  border-block-start: var(--soeditor-page-crop-mark-width, 1px) solid
+    var(--soeditor-page-crop-mark-color, #c0c0c0);
+  border-inline-start: var(--soeditor-page-crop-mark-width, 1px) solid
+    var(--soeditor-page-crop-mark-color, #c0c0c0);
+}
+
+/*
+ * Dynamic header/footer bands: CSS min-block-size naturally enforces
+ * `max(margin, distance + regionHeight)` without any DOM measurement.
+ */
+.soeditor-page-region-strip {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+.soeditor-page-region-strip[data-soeditor-page-header] {
+  min-block-size: max(
+    0px,
+    calc(
+      var(--soeditor-page-margin-top, 0px) -
+        var(--soeditor-page-header-distance, 0px)
+    )
+  );
+  justify-content: flex-start;
+}
+
+.soeditor-page-region-strip[data-soeditor-page-footer] {
+  min-block-size: max(
+    0px,
+    calc(
+      var(--soeditor-page-margin-bottom, 0px) -
+        var(--soeditor-page-footer-distance, 0px)
+    )
+  );
+  justify-content: flex-end;
+}
+
+/* Inactive header/footer renders real rich text, dimmed like Canvas. */
+.soeditor-page[data-soeditor-page-editable="true"]
+  .soeditor-page-region-strip[data-soeditor-page-region-expanded="false"]
+  > .soeditor-page-region-slot,
+.soeditor-page[data-soeditor-page-editable="true"]
+  .soeditor-page-region-strip[data-soeditor-page-region-expanded="false"]
+  > .soeditor-page-region-mirror {
+  opacity: var(--soeditor-page-inactive-opacity, 0.6);
+}
+
+.soeditor-page[data-soeditor-page-editable="true"]
+  .soeditor-page-region-strip[data-soeditor-page-region-expanded="false"][data-soeditor-page-region-locked="false"] {
+  cursor: pointer;
+}
+
+.soeditor-page-region-slot[data-soeditor-page-region-visible="false"] {
+  display: none;
+}
+
+.soeditor-page-region-slot,
+.soeditor-page-region,
+.soeditor-page-region-mirror {
+  min-block-size: 1em;
+  outline: none;
+}
+
+.soeditor-page-region-mirror {
+  user-select: none;
+}
+
+/* Active region divider & identity bar (spans full paper width like Canvas). */
+.soeditor-page-region-bar {
+  display: none;
+  align-items: center;
+  gap: 0.5em;
+  min-inline-size: 0;
+  margin-inline: calc(-1 * var(--soeditor-page-inset-left, 0px))
+    calc(-1 * var(--soeditor-page-inset-right, 0px));
+  padding-inline: 8px;
+  padding-block: 3px;
+  color: var(--soeditor-page-region-guide-color, #64748b);
+  font:
+    12px/1.4 system-ui,
+    sans-serif;
+  user-select: none;
+}
+
+.soeditor-page-region-strip[data-soeditor-page-region-expanded="true"]
+  > .soeditor-page-region-bar {
+  display: flex;
+}
+
+.soeditor-page-region-strip[data-soeditor-page-header][data-soeditor-page-region-expanded="true"]
+  > .soeditor-page-region-bar {
+  margin-block-start: 4px;
+  border-block-start: 1px dashed
+    var(--soeditor-page-region-guide-color, #64748b);
+}
+
+.soeditor-page-region-strip[data-soeditor-page-footer][data-soeditor-page-region-expanded="true"]
+  > .soeditor-page-region-bar {
+  margin-block-end: 4px;
+  border-block-end: 1px dashed var(--soeditor-page-region-guide-color, #64748b);
+}
+
+.soeditor-page-region-badge {
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.soeditor-page-region-bar > button {
+  flex: none;
+  padding: 1px 6px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  color: inherit;
+  background: var(
+    --soeditor-page-section-surface,
+    var(--soeditor-page-surface, #fff)
+  );
+  font: inherit;
+  cursor: pointer;
+}
+
+.soeditor-page-region-bar > button[aria-pressed="true"] {
+  color: var(
+    --soeditor-page-section-surface,
+    var(--soeditor-page-surface, #fff)
+  );
+  background: var(--soeditor-page-region-guide-color, #64748b);
+}
+
+.soeditor-page-region-bar > button[data-soeditor-page-region-action="exit"] {
+  margin-inline-start: auto;
+}
+
+.soeditor-page-region-bar > button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+/* When an external Google-Docs-style toolbar is mounted, hide redundant inline buttons. */
+[data-soeditor-page-external-bar="true"] .soeditor-page-region-bar > button {
+  display: none;
+}
+
+/* Section body content: full text width + native CSS multi-column when count > 1. */
+.soeditor-page-content {
+  inline-size: var(--soeditor-page-text-width);
+  max-inline-size: 100%;
+  min-block-size: 240px;
+  outline: none;
+}
+
+.soeditor-page:not([data-soeditor-page-columns="1"]) > .soeditor-page-content {
+  column-count: var(--soeditor-page-column-count, 1);
+  column-gap: var(--soeditor-page-column-gap, 24px);
+}
+
+.soeditor-page[data-soeditor-page-editable="true"]
+  .soeditor-page-content[data-soeditor-page-region-editing="false"] {
+  opacity: var(--soeditor-page-inactive-opacity, 0.6);
+  cursor: text;
+}
+
+.soeditor-page [data-lexical-slot] {
+  display: block;
+}
+
+/* Explicit PageBreakNode: crisp centered divider badge in DOM, true page break in print. */
+.soeditor-page-break {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  inline-size: 100%;
+  margin-block: 0.6em;
+  color: var(--soeditor-page-break-color, #94a3b8);
+  font:
+    11px/1.2 system-ui,
+    sans-serif;
+  user-select: none;
+}
+
+.soeditor-page-break::before,
+.soeditor-page-break::after {
+  content: "";
+  flex: 1;
+  border-block-start: 1px dashed currentColor;
+}
+
+.soeditor-page-break::after {
+  content: var(--soeditor-page-label-page-break, "分页符");
+  flex: 0 0 auto;
+  border: 0;
+  padding-inline: 6px;
+}
+
+[data-soeditor-page-break-markers="false"] .soeditor-page-break {
+  margin-block: 0.25em;
+  opacity: 0.35;
+}
+
+.soeditor-page-field {
+  display: inline-block;
+  padding-inline: 0.25em;
+  border-radius: var(--soeditor-page-field-radius, 2px);
+  color: var(--soeditor-page-field-foreground, #334155);
+  background: var(--soeditor-page-field-surface, #f1f5f9);
+  white-space: nowrap;
+}
+
+.soeditor-page-field[data-soeditor-page-field="page-number"]::before {
+  content: var(--soeditor-page-label-field-page-number, "页码");
+}
+.soeditor-page-field[data-soeditor-page-field="total-pages"]::before {
+  content: var(--soeditor-page-label-field-total-pages, "总页数");
+}
+.soeditor-page-field[data-soeditor-page-field="section-page-number"]::before {
+  content: var(--soeditor-page-label-field-section-page-number, "节页码");
+}
+.soeditor-page-field[data-soeditor-page-field="section-total-pages"]::before {
+  content: var(--soeditor-page-label-field-section-total-pages, "节总页数");
+}
+
+@media print {
+  .soeditor-page {
+    box-shadow: none;
+  }
+  .soeditor-page-section-marker,
+  .soeditor-page-region-bar,
+  .soeditor-page-crop-mark {
+    display: none !important;
+  }
+  .soeditor-page [data-soeditor-page-region-editing],
+  .soeditor-page-region-slot,
+  .soeditor-page-region-mirror {
+    opacity: 1 !important;
+  }
+  .soeditor-page-break {
+    display: block;
+    block-size: 0;
+    margin: 0;
+    visibility: hidden;
+    break-after: page;
+    page-break-after: always;
+  }
+  .soeditor-page-break::before,
+  .soeditor-page-break::after {
+    content: none;
+  }
+}

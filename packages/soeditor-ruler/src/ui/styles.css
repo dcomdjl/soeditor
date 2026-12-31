@@ -1,0 +1,475 @@
+.soeditor-ruler-horizontal,
+.soeditor-ruler-vertical {
+  --soeditor-ruler-horizontal-size: 24px;
+  --soeditor-ruler-vertical-size: 24px;
+  --soeditor-ruler-chrome-bg: #f8f9fa;
+  --soeditor-ruler-bg: #ffffff;
+  --soeditor-ruler-margin: #e8eaed;
+  --soeditor-ruler-gutter: #e8eaed;
+  --soeditor-ruler-border: #dadce0;
+  --soeditor-ruler-tick: #9aa0a6;
+  --soeditor-ruler-tick-half: #80868b;
+  --soeditor-ruler-label: #5f6368;
+  --soeditor-ruler-margin-label: #70757a;
+  --soeditor-ruler-handle: #4285f4;
+  --soeditor-ruler-active: #1a73e8;
+  --soeditor-ruler-guide: rgb(26 115 232 / 78%);
+  --soeditor-ruler-tooltip-bg: #3c4043;
+  --soeditor-ruler-tooltip-fg: #ffffff;
+  --soeditor-ruler-z-index: 100;
+  box-sizing: border-box;
+  color: var(--soeditor-ruler-label);
+  background: var(--soeditor-ruler-chrome-bg);
+  font-family: Arial, system-ui, sans-serif;
+  font-size: 9px;
+  line-height: 1;
+}
+
+.soeditor-ruler-horizontal *,
+.soeditor-ruler-vertical * {
+  box-sizing: border-box;
+}
+
+/* Google Docs-style full-width horizontal bar */
+.soeditor-ruler-horizontal {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  width: 100%;
+  height: var(--soeditor-ruler-horizontal-size);
+  border-bottom: 1px solid var(--soeditor-ruler-border);
+  overflow: visible;
+}
+
+.soeditor-ruler-corner {
+  position: relative;
+  width: var(--soeditor-ruler-vertical-size);
+  flex: 0 0 var(--soeditor-ruler-vertical-size);
+  border-right: 1px solid var(--soeditor-ruler-border);
+  background: var(--soeditor-ruler-chrome-bg);
+}
+
+.soeditor-ruler-horizontal[data-page-active="false"] .soeditor-ruler-corner,
+.soeditor-ruler-horizontal[data-surface-mode="dom"] .soeditor-ruler-corner {
+  display: none;
+}
+
+.soeditor-ruler-horizontal-viewport {
+  position: relative;
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: visible;
+  clip-path: inset(-8px 0 -10px 0);
+}
+
+.soeditor-ruler-horizontal-track {
+  position: relative;
+  top: 0;
+  height: 100%;
+  background: var(--soeditor-ruler-bg);
+  margin: 0;
+  transform-origin: top left;
+  user-select: none;
+  touch-action: none;
+  will-change: transform;
+}
+
+/* Segments: left/right margins, white columns, and gray column gutters */
+.soeditor-ruler-segments {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.soeditor-ruler-segment {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+
+.soeditor-ruler-segment-column {
+  background: var(--soeditor-ruler-bg);
+}
+
+.soeditor-ruler-segment-margin-start,
+.soeditor-ruler-segment-margin-end {
+  background: var(--soeditor-ruler-margin);
+}
+
+.soeditor-ruler-segment-gutter {
+  background: var(--soeditor-ruler-gutter);
+}
+
+[data-page-active="false"] .soeditor-ruler-segment-margin-start,
+[data-page-active="false"] .soeditor-ruler-segment-margin-end,
+[data-page-active="false"] > .soeditor-ruler-page-shade {
+  opacity: 0.56;
+}
+
+.soeditor-ruler-page-shade {
+  position: absolute;
+  z-index: 0;
+  background: var(--soeditor-ruler-margin);
+  pointer-events: none;
+}
+
+.soeditor-ruler-page-shade-top {
+  inset: 0 0 auto;
+}
+
+.soeditor-ruler-page-shade-bottom {
+  inset: auto 0 0;
+}
+
+/* 3-tier Google Docs ticks: minor, half, major */
+.soeditor-ruler-ticks {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.soeditor-ruler-tick {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0;
+  height: 3px;
+  border-left: 1px solid var(--soeditor-ruler-tick);
+  pointer-events: none;
+}
+
+.soeditor-ruler-tick[data-level="half"] {
+  height: 6px;
+  border-left-color: var(--soeditor-ruler-tick-half);
+}
+
+.soeditor-ruler-tick[data-level="major"] {
+  height: 0;
+  border: 0;
+}
+
+.soeditor-ruler-tick-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: translate(-50%, -50%);
+  color: var(--soeditor-ruler-label);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.soeditor-ruler-tick[data-in-margin="true"] .soeditor-ruler-tick-label {
+  color: var(--soeditor-ruler-margin-label);
+}
+
+/* Handles */
+.soeditor-ruler-handle {
+  position: absolute;
+  z-index: 4;
+  padding: 0;
+  border: 0;
+  outline: none;
+  color: var(--soeditor-ruler-handle);
+  background: transparent;
+  font: inherit;
+  touch-action: none;
+}
+
+.soeditor-ruler-horizontal
+  button.soeditor-ruler-handle[data-axis="horizontal"] {
+  transform: translateX(-50%);
+  cursor: ew-resize;
+}
+
+.soeditor-ruler-vertical button.soeditor-ruler-handle[data-axis="vertical"] {
+  transform: translateY(-50%);
+  cursor: ns-resize;
+}
+
+.soeditor-ruler-handle-glyph {
+  pointer-events: none;
+  position: absolute;
+  display: block;
+  color: inherit;
+  transition:
+    color 100ms ease,
+    filter 100ms ease,
+    opacity 100ms ease;
+}
+
+.soeditor-ruler-handle-icon {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+}
+
+.soeditor-ruler-handle-icon path[data-paint="fill"] {
+  fill: currentColor;
+}
+
+.soeditor-ruler-handle-icon path[data-paint="stroke"] {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Horizontal margin seam handles: sit on the margin side of the gray/white boundary
+   so their center hit targets never collide with paragraph indents at 0. */
+.soeditor-ruler-horizontal
+  button.soeditor-ruler-handle[data-ruler-handle="page-margin-left"] {
+  top: 0;
+  z-index: 5;
+  width: 16px;
+  height: var(--soeditor-ruler-horizontal-size);
+  transform: translateX(-100%);
+  color: transparent;
+}
+
+.soeditor-ruler-horizontal
+  button.soeditor-ruler-handle[data-ruler-handle="page-margin-left"]
+  .soeditor-ruler-handle-glyph {
+  top: 0;
+  right: -1px;
+  width: 2px;
+  height: 100%;
+}
+
+.soeditor-ruler-horizontal
+  button.soeditor-ruler-handle[data-ruler-handle="page-margin-right"] {
+  top: 0;
+  z-index: 5;
+  width: 16px;
+  height: var(--soeditor-ruler-horizontal-size);
+  transform: translateX(0);
+  color: transparent;
+}
+
+.soeditor-ruler-horizontal
+  button.soeditor-ruler-handle[data-ruler-handle="page-margin-right"]
+  .soeditor-ruler-handle-glyph {
+  top: 0;
+  left: -1px;
+  width: 2px;
+  height: 100%;
+}
+
+.soeditor-ruler-handle[data-ruler-role="margin"]:hover,
+.soeditor-ruler-handle[data-ruler-role="margin"]:focus-visible,
+.soeditor-ruler-handle[data-ruler-role="margin"][data-dragging="true"] {
+  color: var(--soeditor-ruler-active);
+}
+
+/* Google Docs horizontal paragraph markers:
+   Top blue bar = first-line indent; bottom blue triangle = start / end indent. */
+.soeditor-ruler-handle[data-ruler-handle="paragraph-first-line"] {
+  top: 1px;
+  z-index: 6;
+  width: 12px;
+  height: 9px;
+}
+
+.soeditor-ruler-handle[data-ruler-handle="paragraph-first-line"]
+  .soeditor-ruler-handle-glyph {
+  top: 0;
+  left: 0;
+  width: 12px;
+  height: 9px;
+}
+
+.soeditor-ruler-handle[data-ruler-handle="paragraph-start"],
+.soeditor-ruler-handle[data-ruler-handle="paragraph-end"] {
+  top: 11px;
+  z-index: 6;
+  width: 12px;
+  height: 11px;
+}
+
+.soeditor-ruler-handle[data-ruler-handle="paragraph-start"]
+  .soeditor-ruler-handle-glyph,
+.soeditor-ruler-handle[data-ruler-handle="paragraph-end"]
+  .soeditor-ruler-handle-glyph {
+  top: 0;
+  left: 0;
+  width: 12px;
+  height: 11px;
+}
+
+.soeditor-ruler-handle[data-mixed="true"] .soeditor-ruler-handle-glyph {
+  opacity: 0.52;
+}
+
+.soeditor-ruler-handle[data-unsupported="true"] .soeditor-ruler-handle-glyph {
+  color: var(--soeditor-ruler-tick);
+  opacity: 0.45;
+}
+
+.soeditor-ruler-handle:not(:disabled):hover .soeditor-ruler-handle-glyph,
+.soeditor-ruler-handle:not(:disabled):focus-visible
+  .soeditor-ruler-handle-glyph,
+.soeditor-ruler-handle[data-dragging="true"] .soeditor-ruler-handle-glyph {
+  color: var(--soeditor-ruler-active);
+  filter: drop-shadow(0 0 1.5px rgb(26 115 232 / 30%));
+}
+
+.soeditor-ruler-handle:focus-visible {
+  outline: 1px solid var(--soeditor-ruler-active);
+  outline-offset: 1px;
+  border-radius: 2px;
+}
+
+.soeditor-ruler-handle:disabled {
+  cursor: default;
+  opacity: 0.42;
+}
+
+.soeditor-ruler-handle-value {
+  display: none;
+}
+
+/* Vertical ruler (Canvas paginated surface) */
+.soeditor-ruler-vertical {
+  position: relative;
+  z-index: 2;
+  width: var(--soeditor-ruler-vertical-size);
+  height: 100%;
+  border-right: 1px solid var(--soeditor-ruler-border);
+  overflow: hidden;
+}
+
+.soeditor-ruler-vertical[data-page-active="false"] {
+  visibility: hidden;
+}
+
+.soeditor-ruler-vertical-track {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  background: var(--soeditor-ruler-bg);
+  margin: 0;
+  transform-origin: top left;
+  user-select: none;
+  touch-action: none;
+  will-change: transform;
+}
+
+.soeditor-ruler-vertical .soeditor-ruler-tick {
+  top: 0;
+  right: auto;
+  bottom: auto;
+  left: 50%;
+  width: 3px;
+  height: 0;
+  transform: translateX(-50%);
+  border-left: 0;
+  border-top: 1px solid var(--soeditor-ruler-tick);
+}
+
+.soeditor-ruler-vertical .soeditor-ruler-tick[data-level="half"] {
+  width: 6px;
+  border-top-color: var(--soeditor-ruler-tick-half);
+}
+
+.soeditor-ruler-vertical .soeditor-ruler-tick[data-level="major"] {
+  width: 0;
+  border: 0;
+}
+
+.soeditor-ruler-vertical .soeditor-ruler-tick-label {
+  top: 0;
+  right: auto;
+  bottom: auto;
+  left: 0;
+  display: block;
+  transform: translate(-50%, -50%) rotate(-90deg);
+}
+
+.soeditor-ruler-vertical
+  .soeditor-ruler-tick[data-ruler-region="top"]
+  .soeditor-ruler-tick-label,
+.soeditor-ruler-vertical
+  .soeditor-ruler-tick[data-ruler-region="bottom"]
+  .soeditor-ruler-tick-label {
+  color: var(--soeditor-ruler-margin-label);
+}
+
+.soeditor-ruler-vertical .soeditor-ruler-handle {
+  left: 0;
+  width: 100%;
+  height: 12px;
+}
+
+.soeditor-ruler-vertical .soeditor-ruler-handle[data-ruler-role="margin"] {
+  color: transparent;
+}
+
+.soeditor-ruler-vertical .soeditor-ruler-handle-glyph {
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 12px;
+}
+
+.soeditor-ruler-vertical
+  .soeditor-ruler-handle[data-ruler-role="region-distance"] {
+  color: var(--soeditor-ruler-handle);
+}
+
+/* Drag guides and value tooltip (mounted inside layoutRoot/overlayRoot) */
+.soeditor-ruler-drag-guide,
+.soeditor-ruler-drag-value {
+  position: fixed;
+  z-index: var(--soeditor-ruler-z-index);
+  pointer-events: none;
+}
+
+.soeditor-ruler-drag-guide {
+  background: var(--soeditor-ruler-guide);
+}
+
+.soeditor-ruler-drag-guide-vertical {
+  width: 1px;
+  transform: translateX(-0.5px);
+}
+
+.soeditor-ruler-drag-guide-horizontal {
+  height: 1px;
+  transform: translateY(-0.5px);
+}
+
+.soeditor-ruler-drag-value {
+  min-width: 44px;
+  padding: 3px 6px;
+  border-radius: 3px;
+  color: var(--soeditor-ruler-tooltip-fg);
+  background: var(--soeditor-ruler-tooltip-bg);
+  box-shadow: 0 1px 3px rgb(60 64 67 / 32%);
+  font:
+    10px/1.2 Arial,
+    system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.soeditor-ruler-drag-value[data-axis="horizontal"] {
+  transform: translateX(-50%);
+}
+
+.soeditor-ruler-drag-value[data-axis="vertical"] {
+  transform: translateY(-50%);
+}
+
+@media (max-width: 720px) {
+  .soeditor-ruler-horizontal,
+  .soeditor-ruler-vertical {
+    display: none;
+  }
+}

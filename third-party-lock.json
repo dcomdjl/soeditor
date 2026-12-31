@@ -7,10 +7,12 @@
         "@lexical/clipboard",
         "@lexical/extension",
         "@lexical/history",
+        "@lexical/html",
         "@lexical/link",
         "@lexical/list",
         "@lexical/rich-text",
         "@lexical/selection",
+        "@lexical/table",
         "@lexical/utils",
         "lexical"
       ],

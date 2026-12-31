@@ -1,14 +1,14 @@
 # Soeditor
 
-[富文本在线体验](https://dcomdjl.github.io/soeditor/?example=rich) · [English](./README.en.md) · [开发文档](./docs/README.md)
+[分页文档](https://dcomdjl.github.io/soeditor/?example=pages) · [富文本编辑器](https://dcomdjl.github.io/soeditor/?example=rich) · [English](./README.en.md) · [开发文档](./docs/README.md)
 
 基于 Lexical 的文档编辑框架。在 DOM 与 Canvas 之间切换时，正文、逻辑选区和撤销历史由同一个编辑器保留。Canvas 使用 CanvasKit 和 SkParagraph 排版与绘制文字。
 
 本仓库的内核、示例和测试采用 [Apache-2.0](./LICENSE) 许可证。目前提供源码预览，尚未发布到 npm。
 
-[![双击选词并使用选区工具栏](./docs/example.png)](https://dcomdjl.github.io/soeditor/?example=rich)
+[![在 Canvas 上编辑带图片、标尺和大纲的 A4 文档](./docs/example.png)](https://dcomdjl.github.io/soeditor/?example=pages)
 
-打开[富文本编辑器](https://dcomdjl.github.io/soeditor/?example=rich)，双击标题中的“漫游”并添加下划线。切到 Canvas，查找“渡船”并全部替换为“小船”。回到 DOM，点击撤销即可恢复两处文字。
+打开[分页文档](https://dcomdjl.github.io/soeditor/?example=pages)，从大纲跳到「一张手绘地图」，拖动标尺调整页边距，再切回 DOM。Canvas 按纸张大小分页，DOM 连续显示每一节。
 
 ## 快速开始
 
@@ -25,6 +25,7 @@ pnpm dev
 
 | 示例         | 地址                                                           | 代码                                                           |
 | ------------ | -------------------------------------------------------------- | -------------------------------------------------------------- |
+| 分页文档     | [打开示例](https://dcomdjl.github.io/soeditor/?example=pages)  | [装配分页文档、标尺、图片和大纲](./apps/examples/src/paged.ts) |
 | 富文本编辑器 | [打开示例](https://dcomdjl.github.io/soeditor/?example=rich)   | [格式、链接、列表与查找替换](./apps/examples/src/rich-text.ts) |
 | 双模式切换   | [打开示例](https://dcomdjl.github.io/soeditor/)                | [切换和资源释放](./apps/examples/src/surface-switch.ts)        |
 | 基础 DOM     | [打开示例](https://dcomdjl.github.io/soeditor/?example=dom)    | [挂载编辑区](./apps/examples/src/basic-dom.ts)                 |
@@ -49,6 +50,10 @@ await surface.ready;
 
 卸载时调用 `surface.dispose()`，等待 `surface.closed` 后再调用 `editor.dispose()`。
 
+## 分页文档
+
+[Pages](./packages/soeditor-pages/README.md) 将纸张、页边距和页眉页脚保存在逻辑节中。物理页根据内容重新计算。示例同时使用 [Ruler](./packages/soeditor-ruler/README.md)、[Image](./packages/soeditor-image/README.md) 和 [Outline](./packages/soeditor-outline/README.md)。查看[示例正文](./apps/examples/src/page-document.ts)与[接入说明](./docs/paged-editor.md)。
+
 ## 富文本扩展
 
 通过 `createEditor({ extensions })` 按需加入 [文字格式](./packages/soeditor-text-format/README.md)、[链接](./packages/soeditor-link/README.md)、[列表](./packages/soeditor-list/README.md)、[双击选词](./packages/soeditor-word-selection/README.md)和[查找替换](./packages/soeditor-search/README.md)。[工具栏](./packages/soeditor-toolbar/README.md)管理选区浮层的定位和焦点。完整装配见[源码](./apps/examples/src/rich-text.ts)。
@@ -61,6 +66,6 @@ await surface.ready;
 
 ## 开发
 
-[全部 12 个包](./packages/README.md) · [架构与接入](./docs/README.md) · [贡献指南](./CONTRIBUTING.md) · [安全报告](./SECURITY.md) · [第三方声明](./THIRD_PARTY_NOTICES.md)
+[全部 16 个包](./packages/README.md) · [架构与接入](./docs/README.md) · [贡献指南](./CONTRIBUTING.md) · [安全报告](./SECURITY.md) · [第三方声明](./THIRD_PARTY_NOTICES.md)
 
 Copyright 2026 dcomdjl · [版权声明](./NOTICE)

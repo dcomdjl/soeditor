@@ -2,16 +2,19 @@
 
 [在线体验](https://dcomdjl.github.io/soeditor/?example=rich) · [English demo](https://dcomdjl.github.io/soeditor/?example=rich&lang=en)
 
-在仓库根目录运行 `pnpm dev`。四个示例使用同一个 Vite 应用和公共工具栏。它们无需账号、后台服务或外部字体站点。
+在仓库根目录运行 `pnpm dev`。五个示例使用同一个 Vite 应用和公共工具栏。它们无需账号、后台服务或外部字体站点。
 
-| 地址               | 从这里开始                                                                |
-| ------------------ | ------------------------------------------------------------------------- |
-| `/?example=rich`   | [富文本编辑器](./src/rich-text.ts)和[附加字体](./src/rich-fonts.ts)       |
-| `/?example=dom`    | [创建编辑器与填入示例正文](./src/main.ts)，[挂载 DOM](./src/basic-dom.ts) |
-| `/?example=canvas` | [注册中文字体与挂载 Canvas](./src/basic-canvas.ts)                        |
-| `/`                | [保留编辑器并切换 Surface](./src/surface-switch.ts)                       |
+| 地址               | 从这里开始                                                                   |
+| ------------------ | ---------------------------------------------------------------------------- |
+| `/?example=pages`  | [分页、标尺、大纲、插图](./src/paged.ts)和[示例正文](./src/page-document.ts) |
+| `/?example=rich`   | [富文本编辑器](./src/rich-text.ts)和[附加字体](./src/rich-fonts.ts)          |
+| `/?example=dom`    | [创建编辑器与填入示例正文](./src/main.ts)，[挂载 DOM](./src/basic-dom.ts)    |
+| `/?example=canvas` | [注册中文字体与挂载 Canvas](./src/basic-canvas.ts)                           |
+| `/`                | [保留编辑器并切换 Surface](./src/surface-switch.ts)                          |
 
-在双模式和富文本示例内，通过右上角的按钮切换编辑方式。顶部导航加载新的文档。点击语言按钮会保留当前文档和历史，地址中的 `lang=en` 可用于分享英文界面。展开 JSON 可查看或复制当前 Lexical 文档内容。
+在分页、双模式和富文本示例内，通过右上角的按钮切换编辑方式。顶部导航加载新的文档。点击语言按钮会保留当前文档和历史，地址中的 `lang=en` 可用于分享英文界面。展开 JSON 可查看或复制当前 Lexical 文档内容。
+
+分页示例默认打开 Canvas，提供 A4 与 Letter 纸张。插入的本地图片只在本页有效。海岸插图由[项目内的 SVG](./src/coast.svg)提供。详见[分页接入](../../docs/paged-editor.md)。
 
 富文本示例中，双击文字后可用浮动工具栏修改格式，或选中文字后点击链接按钮。示例仅允许不含账号密码的 HTTP 和 HTTPS 地址。查找框使用普通文本匹配，Enter 和 Shift+Enter 用于前后导航，Escape 关闭。
 

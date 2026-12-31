@@ -1,0 +1,120 @@
+/*
+ * Optional default DOM UI styles for @soeditor/pages/ui/dom.
+ * Host applications may override any --pages-ui-* token or replace the UI
+ * completely using @soeditor/pages/plugins/pages.
+ */
+.soeditor-pages-hf-bar {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 4px 10px;
+  border: 1px solid var(--pages-ui-border, #cbd5e1);
+  border-radius: var(--pages-ui-radius, 6px);
+  background: var(--pages-ui-background, #ffffff);
+  color: var(--pages-ui-foreground, #1e293b);
+  box-shadow: var(--pages-ui-shadow, 0 2px 8px rgba(15, 23, 42, 0.12));
+  font:
+    12px/1.4 system-ui,
+    -apple-system,
+    sans-serif;
+  user-select: none;
+  z-index: var(--pages-ui-z-index, 30);
+}
+
+.soeditor-pages-hf-badge {
+  font-weight: 600;
+  color: var(--pages-ui-accent, #2563eb);
+  white-space: nowrap;
+}
+
+.soeditor-pages-hf-variants {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.soeditor-pages-hf-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.soeditor-pages-hf-checkbox > input {
+  margin: 0;
+  accent-color: var(--pages-ui-accent, #2563eb);
+  cursor: pointer;
+}
+
+.soeditor-pages-hf-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border: 1px solid var(--pages-ui-border, #cbd5e1);
+  border-radius: 4px;
+  background: var(--pages-ui-background, #ffffff);
+  color: var(--pages-ui-foreground, #1e293b);
+  font: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.soeditor-pages-hf-btn:hover {
+  background: var(--pages-ui-muted, #f1f5f9);
+}
+
+.soeditor-pages-hf-btn:focus-visible {
+  outline: 2px solid var(--pages-ui-accent, #2563eb);
+  outline-offset: 1px;
+}
+
+.soeditor-pages-hf-btn[aria-pressed="true"] {
+  border-color: var(--pages-ui-accent, #2563eb);
+  background: var(--pages-ui-accent, #2563eb);
+  color: #ffffff;
+}
+
+.soeditor-pages-hf-menu-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.soeditor-pages-hf-menu {
+  position: absolute;
+  inset-block-start: calc(100% + 4px);
+  inset-inline-start: 0;
+  min-inline-size: 148px;
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+  border: 1px solid var(--pages-ui-border, #cbd5e1);
+  border-radius: var(--pages-ui-radius, 6px);
+  background: var(--pages-ui-background, #ffffff);
+  box-shadow: var(--pages-ui-shadow, 0 4px 12px rgba(15, 23, 42, 0.16));
+  z-index: calc(var(--pages-ui-z-index, 30) + 1);
+}
+
+.soeditor-pages-hf-menu-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--pages-ui-foreground, #1e293b);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.soeditor-pages-hf-menu-item:hover {
+  background: var(--pages-ui-muted, #f1f5f9);
+}
+
+.soeditor-pages-hf-menu-item--danger {
+  color: var(--pages-ui-error, #dc2626);
+}

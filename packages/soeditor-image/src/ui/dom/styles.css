@@ -1,0 +1,157 @@
+.soeditor-image-ui-toolbar,
+.soeditor-image-ui-dialog {
+  box-sizing: border-box;
+  color: var(--image-ui-foreground, #334155);
+  background: var(--image-ui-background, #fff);
+  border: 1px solid var(--image-ui-border, #d1d5db);
+  border-radius: 8px;
+  box-shadow: 0 4px 16px #0f172a1f;
+  font:
+    13px/1.5 system-ui,
+    sans-serif;
+}
+.soeditor-image-ui-toolbar {
+  z-index: var(--image-ui-z-index, 1000);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  max-width: calc(100vw - 16px);
+  padding: 4px 6px;
+  overflow: visible;
+}
+.soeditor-image-ui-button {
+  flex: none;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 30px;
+  min-height: 30px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 6px;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+.soeditor-image-ui-button[hidden],
+.soeditor-image-ui-compact-select[hidden] {
+  display: none;
+}
+.soeditor-image-ui-button svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.soeditor-image-ui-button:hover:not(:disabled),
+.soeditor-image-ui-button[aria-pressed="true"] {
+  background: var(--image-ui-muted, #f1f5f9);
+}
+.soeditor-image-ui-button[aria-pressed="true"] {
+  color: var(--image-ui-accent, #2563eb);
+}
+.soeditor-image-ui-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.soeditor-image-ui-button:focus-visible,
+.soeditor-image-ui-input:focus-visible,
+.soeditor-image-ui-json:focus-visible {
+  outline: 2px solid var(--image-ui-accent, #2563eb);
+  outline-offset: 2px;
+}
+.soeditor-image-ui-danger,
+.soeditor-image-ui-error {
+  color: var(--image-ui-error, #b91c1c);
+}
+.soeditor-image-ui-separator {
+  width: 1px;
+  height: 16px;
+  margin: 0 2px;
+  background: var(--image-ui-border, #d1d5db);
+}
+.soeditor-image-ui-compact-select {
+  width: auto;
+  max-width: 112px;
+  padding: 3px 6px;
+  font-size: 12px;
+}
+.soeditor-image-ui-dialog {
+  width: min(640px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 16px;
+  overflow: auto;
+}
+.soeditor-image-ui-dialog::backdrop {
+  background: #0006;
+}
+.soeditor-image-ui-dialog h2 {
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+.soeditor-image-ui-field {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.soeditor-image-ui-input,
+.soeditor-image-ui-json {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  padding: 6px;
+  border: 1px solid var(--image-ui-border, #d1d5db);
+  border-radius: 4px;
+  color: inherit;
+  background: inherit;
+  font: inherit;
+}
+.soeditor-image-ui-input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+}
+.soeditor-image-ui-json {
+  height: min(480px, 60dvh);
+  resize: vertical;
+  font-family: monospace;
+  font-size: 12px;
+}
+.soeditor-image-ui-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+.soeditor-image-ui-more {
+  position: relative;
+}
+.soeditor-image-ui-more > summary {
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 4px;
+  list-style: none;
+}
+.soeditor-image-ui-more-content {
+  position: absolute;
+  inset-inline-end: 0;
+  top: 100%;
+  z-index: 1;
+  min-width: 140px;
+  padding: 4px;
+  background: var(--image-ui-background, #fff);
+  border: 1px solid var(--image-ui-border, #d1d5db);
+  border-radius: 6px;
+  box-shadow: 0 3px 12px #0f172a1a;
+}
+.soeditor-image-ui-more-content > button {
+  display: flex;
+  width: 100%;
+  justify-content: flex-start;
+}

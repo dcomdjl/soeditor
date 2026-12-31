@@ -15,7 +15,10 @@ import { createSession } from "./surface-switch.js";
 
 const request = new URLSearchParams(location.search).get("example");
 const example =
-  request === "rich" || request === "canvas" || request === "dom"
+  request === "pages" ||
+  request === "rich" ||
+  request === "canvas" ||
+  request === "dom"
     ? request
     : "switch";
 const link = document.querySelector<HTMLAnchorElement>(
@@ -39,22 +42,25 @@ const source = document.querySelector<HTMLAnchorElement>("#source")!;
 const copy = document.querySelector<HTMLButtonElement>("#copy")!;
 const copied = document.querySelector<HTMLElement>("#copied")!;
 const file =
-  example === "rich"
-    ? "rich-text"
-    : example === "switch"
-      ? "surface-switch"
-      : "basic-" + example;
+  example === "pages"
+    ? "paged"
+    : example === "rich"
+      ? "rich-text"
+      : example === "switch"
+        ? "surface-switch"
+        : "basic-" + example;
 source.href = `https://github.com/dcomdjl/soeditor/blob/main/apps/examples/src/${file}.ts`;
 modes.hidden = example === "dom" || example === "canvas";
 
 function renderLabels() {
   const labels = {
+    pages: text("分页文档", "Pages"),
     rich: text("富文本编辑器", "Rich text"),
     switch: text("双模式切换", "Switch modes"),
     dom: text("基础 DOM", "DOM only"),
     canvas: text("基础 Canvas", "Canvas only"),
   };
-  for (const key of ["rich", "switch", "dom", "canvas"] as const) {
+  for (const key of ["pages", "rich", "switch", "dom", "canvas"] as const) {
     const anchor = document.querySelector<HTMLAnchorElement>(
       `[data-example="${key}"]`,
     )!;
@@ -68,6 +74,10 @@ function renderLabels() {
   document.title = labels[example] + " · Soeditor";
   document.querySelector("h1")!.textContent = labels[example];
   document.querySelector("#intro")!.textContent = {
+    pages: text(
+      "用大纲跳转到标题，试试修改边距。双击页眉或页脚进行编辑，按 Esc 返回正文。",
+      "Jump to a heading or adjust the margins. Double-click a header or footer to edit it. Press Esc to return.",
+    ),
     rich: text(
       "双击选词，试试浮动工具栏。切换到 Canvas 后，仍可编辑列表、链接和查找替换。",
       "Double-click a word to format it. Try lists, links and find and replace in both modes.",
@@ -98,10 +108,16 @@ function renderLabels() {
   source.querySelector("span")!.textContent = text("查看源码", "View source");
   language.lang = text("en", "zh-CN");
   language.textContent = text("English", "中文");
-  document.querySelector("#scope")!.textContent = text(
-    "文档仅保存在本页，刷新或打开其他示例会重置。",
-    "Edits stay in this tab. Reloading or opening another example resets the document.",
-  );
+  document.querySelector("#scope")!.textContent =
+    example === "pages"
+      ? text(
+          "本地图片不会上传，复制的 JSON 仅包含临时图片地址。刷新页面会重置文档。",
+          "Local images stay in this tab. Copied JSON contains temporary image URLs. Reloading resets your document.",
+        )
+      : text(
+          "文档仅保存在本页，刷新或打开其他示例会重置。",
+          "Edits stay in this tab. Reloading or opening another example resets the document.",
+        );
   details.querySelector("summary")!.textContent = text(
     "查看文档 JSON",
     "Inspect document JSON",
@@ -120,9 +136,15 @@ const extensions =
         (await import("@soeditor/surface-canvas/extension"))
           .CanvasSurfaceExtension,
       ];
-const rich = example === "rich" ? await import("./rich-text.js") : null;
+const pages = example === "pages" ? await import("./paged.js") : null;
+const rich =
+  example === "rich" || pages ? await import("./rich-text.js") : null;
 const editor = createEditor({
-  extensions: [...extensions, ...(rich?.extensions ?? [])],
+  extensions: [
+    ...extensions,
+    ...(rich?.extensions ?? []),
+    ...(pages?.pageExtensions ?? []),
+  ],
   ...(rich
     ? {
         theme: {
@@ -145,6 +167,13 @@ const session = createSession(
   !!rich,
 );
 const renderRich = rich?.mountRichText(
+  editor,
+  root,
+  () => session.current,
+  signal,
+);
+
+const renderPages = pages?.mountPages(
   editor,
   root,
   () => session.current,
@@ -218,6 +247,7 @@ for (const [button, canRun, run] of [
 editor.update(
   () => {
     $getRoot().clear();
+    if (pages) return pages.$insertPagedDocument();
     if (rich) return rich.$insertExample();
     for (const line of sample())
       $getRoot().append($createParagraphNode().append($createTextNode(line)));
@@ -228,6 +258,7 @@ editor.dispatchCommand(CLEAR_HISTORY_COMMAND, undefined);
 
 function showStatus() {
   renderRich?.(session.current);
+  renderPages?.();
   language.disabled = false;
   const kind = session.current?.kind;
   if (kind) status.dataset.ready = kind;
@@ -296,4 +327,4 @@ window.addEventListener(
   { signal },
 );
 import.meta.hot?.dispose(dispose);
-await switchTo(example === "canvas" ? "canvas" : "dom");
+await switchTo(example === "canvas" || pages ? "canvas" : "dom");
