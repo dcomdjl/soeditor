@@ -12,6 +12,7 @@ const sourceTrees = new Set([
   "scripts",
   "tests",
   "third-party",
+  "patches",
   ".github",
 ]);
 const ignored = new Set([
@@ -32,6 +33,7 @@ const runtimeNames = new Set([
   "canvaskit",
   "testing",
   "examples",
+  "table",
   "pages",
   "ruler",
   "image",
@@ -71,7 +73,7 @@ function checkPath(file) {
   );
   assert.match(
     file,
-    /^(?:apps\/examples\/src\/coast\.svg|scripts\/example-gitleaks\.toml|LICENSE|NOTICE|\.gitignore|\.prettierignore|\.env\.example)$|\.(?:ts|mjs|json|html|css|md|ya?ml|txt|png)$/,
+    /^(?:patches\/@lexical__table@0\.54\.0\.patch|apps\/examples\/src\/coast\.svg|scripts\/example-gitleaks\.toml|LICENSE|NOTICE|\.gitignore|\.prettierignore|\.env\.example)$|\.(?:ts|mjs|json|html|css|md|ya?ml|txt|png)$/,
   );
   if (file.endsWith(".png"))
     assert.match(
@@ -153,6 +155,7 @@ test("the release checks reject credentials, unreviewed binaries and internal pa
     "apps/examples/.env.local",
     "packages/key.pem",
     "docs/extra.png",
+    "patches/extra.patch",
     "apps/examples/src/other.svg",
     "docs/file.pdf",
     "backup/internal.json",

@@ -275,6 +275,7 @@ test("the source preview contains only the approved library packages and one exa
   const libraries = await workspacePackageManifests();
   const expected = [
     "canvaskit",
+    "table",
     "pages",
     "ruler",
     "image",
@@ -350,4 +351,42 @@ test("project notice retains the personal attribution without contact details", 
   const notice = await readFile("NOTICE", "utf8");
   assert.match(notice, /^Copyright 2026 dcomdjl$/m);
   assert.ok(!notice.includes("@"));
+});
+
+test("the public workspace applies only the reviewed Lexical Table patch", async () => {
+  const workspace = await readFile("pnpm-workspace.yaml", "utf8");
+  const patch = `@lexical__table@${LEXICAL_VERSION}.patch`;
+  assert.ok(
+    workspace.includes(`"@lexical/table@${LEXICAL_VERSION}": patches/${patch}`),
+  );
+  assert.deepEqual(
+    (await readdir("patches")).filter((name) => name.endsWith(".patch")),
+    [patch],
+  );
+  const paths = Array.from(
+    (await readFile("patches/" + patch, "utf8")).matchAll(
+      /^diff --git a\/(\S+) b\/(\S+)$/gm,
+    ),
+    ([, a, b]) => {
+      assert.equal(a, b);
+      return b;
+    },
+  );
+  assert.deepEqual(paths, [
+    "dist/LexicalTable.dev.js",
+    "dist/LexicalTable.prod.js",
+    "src/LexicalTablePluginHelpers.ts",
+    "src/LexicalTableSelectionHelpers.ts",
+  ]);
+  const license = await readFile("patches/lexical-MIT.txt", "utf8");
+  assert.equal(
+    license,
+    await readFile(
+      "packages/soeditor-table/node_modules/@lexical/table/LICENSE",
+      "utf8",
+    ),
+  );
+  assert.ok(
+    (await readFile("THIRD_PARTY_NOTICES.md", "utf8")).includes(license.trim()),
+  );
 });

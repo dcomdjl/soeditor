@@ -1,7 +1,7 @@
 # 参与开发
 
 1. 使用根目录 [package.json](./package.json) 指定的 Node 和 pnpm，执行 `pnpm install --frozen-lockfile`。
-2. 用 `pnpm dev` 运行五个[示例](./apps/examples/README.md)。改动渲染或输入行为时同时验证 DOM 与 Canvas。
+2. 用 `pnpm dev` 运行六个[示例](./apps/examples/README.md)。改动渲染或输入行为时同时验证 DOM 与 Canvas。
 3. 首次运行 `pnpm browser:install`，然后用 `pnpm check` 执行工作区、格式、类型、单测、构建、产物和[浏览器检查](./docs/browser-testing.md)。
 
 修复缺陷时补充回归测试。改动公共接口时同步文档、运行时导出清单和消费方类型测试。请说明影响范围、复现方法和验证结果。样例使用虚构数据，安全问题通过[私有渠道](./SECURITY.md)报告。

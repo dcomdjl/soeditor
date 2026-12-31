@@ -56,7 +56,9 @@ function paragraph(zh: string, en: string) {
 function heading(zh: string, en: string, tag: "h1" | "h2" = "h2") {
   return $createHeadingNode(tag).append($createTextNode(text(zh, en)));
 }
-function section() {
+export function $createExampleSection(
+  header = text("行旅笔记     /     海岸线", "FIELD NOTES     /     THE COAST"),
+) {
   const node = $createPageSectionNode({
     format: {
       size: "A4",
@@ -67,9 +69,7 @@ function section() {
   });
   $getPageHeader(node)
     .clear()
-    .append(
-      paragraph("行旅笔记     /     海岸线", "FIELD NOTES     /     THE COAST"),
-    );
+    .append($createParagraphNode().append($createTextNode(header)));
   $getPageFooter(node)
     .clear()
     .append(
@@ -86,7 +86,7 @@ function section() {
 
 export function $insertPagedDocument() {
   const title = heading("沿着海岸，走到灯塔", "A walk to the lighthouse", "h1");
-  const first = section().append(
+  const first = $createExampleSection().append(
     title,
     paragraph(
       "十月的第一个周末，我们从旧码头出发，沿着海湾向北。",
@@ -126,7 +126,7 @@ export function $insertPagedDocument() {
       "Stone steps led from the shore into a pine grove. At the fork we saw the water between the branches and a tiny white lighthouse in the distance.",
     ),
   );
-  const next = section().append(
+  const next = $createExampleSection().append(
     heading("灯塔下的午后", "An afternoon at the light", "h1"),
     paragraph(
       "绕过最后一块岩石，塔顶的红色屋檐忽然出现在眼前。塔身比在对岸看起来高得多，门边挂着一本用棉线装订的访客簿。",

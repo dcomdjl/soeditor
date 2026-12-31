@@ -1,12 +1,14 @@
 # Soeditor
 
-[Page editor](https://dcomdjl.github.io/soeditor/?example=pages&lang=en) · [Rich text](https://dcomdjl.github.io/soeditor/?example=rich&lang=en) · [简体中文](./README.md) · [Source](./apps/examples/src/main.ts)
+[Tables](https://dcomdjl.github.io/soeditor/?example=table&lang=en) · [Page editor](https://dcomdjl.github.io/soeditor/?example=pages&lang=en) · [Rich text](https://dcomdjl.github.io/soeditor/?example=rich&lang=en) · [简体中文](./README.md) · [Source](./apps/examples/src/main.ts)
 
 Soeditor is a document editor built on Lexical. Switch between native DOM editing and Canvas rendering without losing your document, selection or undo history. CanvasKit and SkParagraph handle text layout and drawing on Canvas.
 
-[![A4 document with a ruler, outline and editable illustration](./docs/example-en.png)](https://dcomdjl.github.io/soeditor/?example=pages&lang=en)
+[![Edit a market directory across two A4 pages](./docs/example-en.png)](https://dcomdjl.github.io/soeditor/?example=table&lang=en)
 
 ## Try it
+
+In the [table editor](https://dcomdjl.github.io/soeditor/?example=table&lang=en), drag across two cells to change their fill, merge them and undo. Scroll to the second sheet and edit a repeated header. Switch to DOM to see the same header in the continuous table.
 
 In the [page editor](https://dcomdjl.github.io/soeditor/?example=pages&lang=en), choose “A hand-drawn map” in the outline to jump to the second page. Drag a ruler handle to adjust a margin. Switch to DOM to edit the same document as continuous sections. Local images stay in the tab. The copied JSON references temporary URLs for those images.
 
@@ -16,6 +18,7 @@ Open the [mode switching example](https://dcomdjl.github.io/soeditor/?lang=en). 
 
 | Example                                                                   | Source                                                                                                                         |
 | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| [Tables](https://dcomdjl.github.io/soeditor/?example=table&lang=en)       | [Cell editing, resizing, nesting and repeated headers](./apps/examples/src/table.ts)                                           |
 | [Pages](https://dcomdjl.github.io/soeditor/?example=pages&lang=en)        | [Page controls, rulers and navigation](./apps/examples/src/paged.ts) · [Sample document](./apps/examples/src/page-document.ts) |
 | [Rich text](https://dcomdjl.github.io/soeditor/?example=rich&lang=en)     | [Format text, edit links and lists, find and replace](./apps/examples/src/rich-text.ts)                                        |
 | [Switch modes](https://dcomdjl.github.io/soeditor/?lang=en)               | [Switch surfaces and release resources](./apps/examples/src/surface-switch.ts)                                                 |
@@ -53,6 +56,12 @@ await surface.ready;
 ```
 
 When the component unmounts, call `surface.dispose()`, await `surface.closed`, then call `editor.dispose()`.
+
+## Tables
+
+The [table package](./packages/soeditor-table/README.md) uses Lexical table nodes. Editing, Canvas projection, row and column controls, resizing and experimental nested table creation are separate plugins. Select a destination range before pasting a copied rectangle. With nesting enabled, pasting a table at a text caret inside a cell can insert an inner table.
+
+The workspace applies a [patch to @lexical/table 0.54.0](./patches/README.md) for observer cleanup and clipboard handling in embedded inputs. When consuming tarballs in another workspace, carry over the patch, its MIT license and the pnpm patchedDependencies entry.
 
 ## Paginated documents
 

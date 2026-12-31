@@ -20,6 +20,12 @@
 | [@soeditor/search](./soeditor-search/README.md)                 | 查找、高亮与替换                     |
 | [@soeditor/toolbar](./soeditor-toolbar/README.md)               | 选区浮动工具栏的定位、焦点和键盘操作 |
 
+## 表格
+
+| 包                                            | 用途                                             |
+| --------------------------------------------- | ------------------------------------------------ |
+| [@soeditor/table](./soeditor-table/README.md) | 单元格选区、行列编辑、合并、缩放、嵌套与跨页表头 |
+
 ## 分页文档
 
 | 包                                                | 用途                           |

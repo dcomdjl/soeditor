@@ -150,6 +150,43 @@ test("render runtime infrastructure keeps the microkernel dependency direction",
   );
 });
 
+test("Table pagination does not import Pages", async () => {
+  const tableRoot = path.join(packagesRoot, "soeditor-table");
+  const tableManifest = JSON.parse(
+    await readFile(path.join(tableRoot, "package.json"), "utf8"),
+  );
+  for (const dependencyGroup of [
+    "dependencies",
+    "peerDependencies",
+    "optionalDependencies",
+  ]) {
+    assert.equal(
+      Object.hasOwn(tableManifest[dependencyGroup] ?? {}, "@soeditor/pages"),
+      false,
+      `@soeditor/table ${dependencyGroup} must not depend on @soeditor/pages`,
+    );
+  }
+  const tablePagesImports = [];
+  for (const file of await sourceFiles(path.join(tableRoot, "src"))) {
+    if (isTestFile(file)) {
+      continue;
+    }
+    for (const specifier of await moduleSpecifiers(file)) {
+      if (
+        specifier === "@soeditor/pages" ||
+        specifier.startsWith("@soeditor/pages/")
+      ) {
+        tablePagesImports.push(`${relative(file)} -> ${specifier}`);
+      }
+    }
+  }
+  assert.deepEqual(
+    tablePagesImports,
+    [],
+    "Table must express pagination only through the shared fragmentation contracts",
+  );
+});
+
 test("core does not depend on product packages", async () => {
   const { core, products } = await packageBoundaries();
   const productImportNames = new Set(

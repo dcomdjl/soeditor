@@ -22,3 +22,29 @@ The example ships the unmodified default CanvasKit WASM, Roboto, Noto Sans Symbo
 - Roboto — Copyright 2011 The Roboto Project Authors. SIL OFL 1.1.
 - This software is based in part on the work of the Independent JPEG Group.
 - Portions of this software are copyright © 1996-2026 The FreeType Project (https://freetype.org). All rights reserved.
+
+## Lexical Table
+
+Soeditor patches `@lexical/table@0.54.0` to clean up observers on detach and preserve native clipboard handling in embedded inputs. The source distribution includes the patch and the upstream MIT license under `patches/`. The original copyright and permission notice follows.
+
+MIT License
+
+Copyright (c) Meta Platforms, Inc. and affiliates.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

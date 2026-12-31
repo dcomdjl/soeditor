@@ -4,3 +4,6 @@ packages:
 
 allowBuilds:
   esbuild: true
+
+patchedDependencies:
+  "@lexical/table@0.54.0": patches/@lexical__table@0.54.0.patch

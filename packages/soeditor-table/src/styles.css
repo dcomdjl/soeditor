@@ -1,0 +1,219 @@
+.soeditor-table-scrollable-wrapper {
+  position: relative;
+  max-inline-size: 100%;
+  margin: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-inline: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.soeditor-table {
+  position: relative;
+  inline-size: max-content;
+  min-inline-size: 0;
+  margin: 0;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--soeditor-table-surface, #fff);
+  color: var(--soeditor-table-text, #0f172a);
+  line-height: inherit;
+  table-layout: fixed;
+}
+
+.soeditor-table-scrollable-wrapper[data-soeditor-table-column-sizing="auto"]
+  > .soeditor-table {
+  inline-size: 100%;
+  min-inline-size: var(--soeditor-table-auto-minimum-inline-size, 0px);
+}
+
+.soeditor-table > colgroup > col {
+  width: var(--soeditor-table-default-column-width, 120px);
+}
+
+.soeditor-table-scrollable-wrapper[data-soeditor-table-column-sizing="auto"]
+  > .soeditor-table
+  > colgroup
+  > col {
+  width: auto;
+}
+
+.soeditor-table-align-center {
+  margin-inline: auto;
+}
+
+.soeditor-table-align-right {
+  margin-inline-start: auto;
+  margin-inline-end: 0;
+}
+
+.soeditor-table-cell {
+  position: relative;
+  box-sizing: border-box;
+  min-inline-size: var(--soeditor-table-minimum-column-width, 40px);
+  block-size: var(--soeditor-table-minimum-row-height, 40px);
+  padding: var(--soeditor-table-cell-padding, 8px);
+  border: 0;
+  background-color: var(
+    --soeditor-table-cell-background,
+    var(--soeditor-table-surface, #fff)
+  );
+  background-image: none;
+  /* Compiled per cell from the shared logical border plan. */
+  box-shadow: var(--soeditor-table-cell-edges, none);
+  color: inherit;
+  line-height: inherit;
+  overflow-wrap: anywhere;
+  text-align: start;
+  vertical-align: top;
+  word-break: normal;
+}
+
+/* Merged top sides whose segments differ; see compileTableDomCellEdges. */
+.soeditor-table-cell::before {
+  position: absolute;
+  inset: 0;
+  background: var(--soeditor-table-cell-edge-segments, none);
+  content: "";
+  pointer-events: none;
+}
+
+.soeditor-table-scrollable-wrapper[data-soeditor-table-column-sizing="auto"]
+  > .soeditor-table
+  .soeditor-table-cell {
+  min-inline-size: var(--soeditor-table-minimum-auto-column-width, 24px);
+}
+
+.soeditor-table-cell > :where(p) {
+  margin-block: 0;
+  min-block-size: var(--soeditor-table-minimum-line-height, 20px);
+}
+
+.soeditor-table-cell > * + * {
+  margin-block-start: var(--soeditor-flow-block-gap, 0.35lh);
+}
+
+.soeditor-table-cell > .soeditor-table-scrollable-wrapper {
+  max-inline-size: none;
+  overflow: visible;
+  overscroll-behavior: auto;
+}
+
+.soeditor-table-cell:focus-within {
+  z-index: 1;
+  outline: 2px solid var(--soeditor-table-accent, #2563eb);
+  outline-offset: -2px;
+}
+
+.soeditor-table-row-striping
+  > .soeditor-table-row:nth-of-type(even)
+  > .soeditor-table-cell,
+.soeditor-table-row-striping
+  > tbody
+  > .soeditor-table-row:nth-of-type(even)
+  > .soeditor-table-cell {
+  background-color: var(--soeditor-table-striped-background, #f8fafc);
+}
+
+.soeditor-table-cell-header,
+.soeditor-table-row-striping
+  > .soeditor-table-row:nth-of-type(even)
+  > .soeditor-table-cell-header,
+.soeditor-table-row-striping
+  > tbody
+  > .soeditor-table-row:nth-of-type(even)
+  > .soeditor-table-cell-header {
+  background-color: var(--soeditor-table-header-background, #f1f5f9);
+  color: var(--soeditor-table-text, #0f172a);
+  font-weight: var(--soeditor-table-header-font-weight, 600);
+}
+
+.soeditor-table-cell.soeditor-table-cell-selected {
+  caret-color: transparent;
+  background-image: linear-gradient(
+    var(--soeditor-table-selection-tint, rgba(37, 99, 235, 0.1)),
+    var(--soeditor-table-selection-tint, rgba(37, 99, 235, 0.1))
+  );
+}
+
+.soeditor-table-selected {
+  outline: 2px solid var(--soeditor-table-accent, #2563eb);
+  outline-offset: -2px;
+}
+
+.soeditor-table-selection {
+  caret-color: transparent;
+}
+
+.soeditor-table-selection *::selection {
+  background-color: transparent;
+  color: inherit;
+}
+
+:where(
+    [contenteditable="false"],
+    [aria-readonly="true"],
+    [data-readonly="true"]
+  )
+  .soeditor-table-cell {
+  cursor: default;
+}
+
+@media (forced-colors: active) {
+  .soeditor-table {
+    border-collapse: collapse;
+  }
+
+  .soeditor-table-cell {
+    border: 1px solid CanvasText;
+    box-shadow: none;
+    forced-color-adjust: auto;
+  }
+
+  .soeditor-table-cell::before {
+    display: none;
+  }
+
+  .soeditor-table-cell-selected,
+  .soeditor-table-selected {
+    border-color: Highlight;
+    outline-color: Highlight;
+    color: HighlightText;
+  }
+
+  .soeditor-table-cell:focus-within {
+    outline-color: Highlight;
+  }
+
+  .soeditor-table-cell.soeditor-table-cell-selected {
+    background: Highlight;
+  }
+}
+.soeditor-table-row[data-soeditor-table-row-visible="false"] {
+  display: none;
+}
+
+[data-soeditor-table-all-rows-hidden] {
+  display: none;
+}
+
+[data-soeditor-table-show-hidden-rows] [data-soeditor-table-all-rows-hidden] {
+  display: block;
+}
+
+[data-soeditor-table-show-hidden-rows]
+  table[data-soeditor-table-all-rows-hidden] {
+  display: table;
+}
+
+[data-soeditor-table-show-hidden-rows]
+  .soeditor-table-row[data-soeditor-table-row-visible="false"] {
+  display: table-row;
+}
+
+/* Hidden-row borders come from the cell edge plan; text is muted like Canvas. */
+[data-soeditor-table-show-hidden-rows]
+  .soeditor-table-row[data-soeditor-table-row-visible="false"]
+  > :is(td, th) {
+  color: var(--soeditor-table-hidden-row-text, #475569);
+}

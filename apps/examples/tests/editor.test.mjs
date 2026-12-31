@@ -568,3 +568,349 @@ test("pages: automatic overflow repaginates, undo restores page count, and heade
     /Journal/,
   );
 });
+
+async function openTable(t, mode = "canvas") {
+  const page = await open(t, "?example=table&lang=en");
+  await page.setViewportSize({ width: 1360, height: 1000 });
+  await ready(page, "canvas");
+  await page.locator("#pages-count").filter({ hasText: "2 pages" }).waitFor();
+  if (mode === "dom") await tableMode(page, mode);
+  return page;
+}
+
+async function tableMode(page, mode) {
+  await page.locator(`[data-kind="${mode}"]`).click();
+  await ready(page, mode);
+}
+function tool(page, id) {
+  return page.locator(`#table-tools button[data-action="${id}"]`);
+}
+async function tableTracks(page, mode, row = 1) {
+  const sel =
+    mode === "canvas"
+      ? ".soeditor-block-grid-controls-segment"
+      : ".soeditor-table-controls-segment";
+  // A resize can replace the rail children. Read both axes in a single frame.
+  const result = await page.waitForFunction(
+    ({ sel, row }) => {
+      const track = (axis, index) =>
+        document
+          .querySelector(
+            `${sel}[data-control-axis="${axis}"][data-control-index="${index}"]`,
+          )
+          ?.getBoundingClientRect();
+      const x = track("column", 0),
+        y = track("row", row);
+      return x?.width && y?.height ? { x: x.toJSON(), y: y.toJSON() } : null;
+    },
+    { sel, row },
+  );
+  try {
+    return await result.jsonValue();
+  } finally {
+    await result.dispose();
+  }
+}
+async function dragTable(page, x, y, dx, dy) {
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + dx, y + dy, { steps: 8 });
+  await page.mouse.up();
+}
+async function selectPair(page, mode, row = 1) {
+  const { x, y } = await tableTracks(page, mode, row);
+  await dragTable(page, x.x + 24, y.y + y.height / 2, x.width + 12, 0);
+  await page
+    .locator("#table-summary")
+    .filter({ hasText: "2 selected" })
+    .waitFor();
+}
+
+for (const mode of ["canvas", "dom"]) {
+  test(`table: ${mode} selection, fill, merge and unmerge survive a surface switch`, async (t) => {
+    const page = await openTable(t, mode);
+    await selectPair(page, mode);
+    await tool(page, "fill-4").click();
+    await tool(page, "merge-cells").click();
+    await page.locator('[data-action="unmerge-cell"]:enabled').waitFor();
+    if (mode === "canvas") await tableMode(page, "dom");
+    const merged = page.locator("#editor td[colspan='2']");
+    await merged.waitFor();
+    assert.match(await merged.innerText(), /Indigo scarves/);
+    assert.equal(
+      await merged.evaluate((el) => el.style.backgroundColor),
+      "rgb(255, 224, 226)",
+    );
+    await tableMode(page, "canvas");
+    await tool(page, "unmerge-cell").click();
+    await tableMode(page, "dom");
+    assert.equal(await merged.count(), 0);
+    assert.equal(
+      await page.locator("#editor tr").nth(1).locator("td").count(),
+      4,
+    );
+  });
+  test(`table: ${mode} clipboard copies and pastes a cell rectangle and undoes a cut`, async (t) => {
+    const page = await openTable(t, mode);
+    await page
+      .context()
+      .grantPermissions(["clipboard-read", "clipboard-write"], {
+        origin: new URL(page.url()).origin,
+      });
+    await selectPair(page, mode);
+    await page.keyboard.press("ControlOrMeta+c");
+    await page.waitForFunction(async () =>
+      (await navigator.clipboard.readText()).includes("A–01\tIndigo scarves"),
+    );
+    await selectPair(page, mode, 3);
+    await page.keyboard.press("ControlOrMeta+v");
+    await page.locator("#undo:enabled").waitFor();
+    if (mode === "canvas") await tableMode(page, "dom");
+    const target = page.locator("#editor tr").nth(3);
+    await target.filter({ hasText: "Indigo scarves" }).waitFor();
+    assert.equal(await page.locator("#editor table table").count(), 0);
+    await page.locator("#undo").click();
+    await target.filter({ hasText: "Sewn journals" }).waitFor();
+    if (mode === "canvas") await tableMode(page, "canvas");
+    await selectPair(page, mode);
+    await page.keyboard.press("ControlOrMeta+x");
+    if (mode === "canvas") await tableMode(page, "dom");
+    const first = page.locator("#editor tr").nth(1);
+    await first
+      .filter({ hasText: "Indigo scarves" })
+      .waitFor({ state: "detached" });
+    await page.locator("#undo").click();
+    await first.filter({ hasText: "Indigo scarves" }).waitFor();
+  });
+  test(`table: ${mode} drag resizes rows and columns, and can reset both`, async (t) => {
+    const page = await openTable(t, mode);
+    const { x, y } = await tableTracks(page, mode);
+    await dragTable(page, x.x + x.width, y.y + 18, -24, 0);
+    await page.locator('[data-action="reset-widths"]:enabled').waitFor();
+    const segment =
+      mode === "dom"
+        ? ".soeditor-table-controls-segment"
+        : ".soeditor-block-grid-controls-segment";
+    await page.waitForFunction(
+      ({ segment, width }) =>
+        document
+          .querySelector(segment + '[data-control-axis="column"]')
+          .getBoundingClientRect().width <
+        width - 15,
+      { segment, width: x.width },
+    );
+    const resized = await tableTracks(page, mode);
+    await dragTable(
+      page,
+      resized.x.x + 48,
+      resized.y.y + resized.y.height,
+      0,
+      30,
+    );
+    await page.locator('[data-action="reset-height"]:enabled').waitFor();
+    if (mode === "canvas") await tableMode(page, "dom");
+    const cell = page.locator("#editor td").first();
+    assert.ok((await cell.boundingBox()).height > y.height + 15);
+    assert.ok((await cell.boundingBox()).width < x.width - 12);
+    await tool(page, "reset-height").click();
+    await tool(page, "reset-widths").click();
+    await page.waitForFunction(
+      ({ width, height }) => {
+        const r = document.querySelector("#editor td").getBoundingClientRect();
+        return Math.abs(r.width - width) < 2 && Math.abs(r.height - height) < 2;
+      },
+      { width: x.width, height: y.height },
+    );
+  });
+}
+
+test("table: row and column edits, nested creation and teardown stay scoped", async (t) => {
+  const page = await openTable(t);
+  const summary = page.locator("#table-summary");
+  for (const [id, counts] of [
+    ["insert-row-after", "26 × 4"],
+    ["insert-column-before", "26 × 5"],
+    ["delete-column", "26 × 4"],
+    ["delete-row", "25 × 4"],
+  ]) {
+    await tool(page, id).click();
+    await summary.filter({ hasText: counts }).waitFor();
+  }
+  await tool(page, "insert-table").click();
+  await summary.filter({ hasText: "2 × 2" }).waitFor();
+  await tableMode(page, "dom");
+  const nested = page.locator("#editor table table");
+  await nested.waitFor();
+  assert.equal(await nested.locator("td").count(), 4);
+  await page.locator("#undo").click();
+  await nested.waitFor({ state: "detached" });
+  await tableMode(page, "canvas");
+  assert.equal(await page.locator(".soeditor-table-controls").count(), 0);
+  await tableMode(page, "dom");
+  assert.equal(await page.locator(".soeditor-table-controls").count(), 1);
+});
+
+test("table: the repeated header is editable on the second sheet and IME commits to the original cell", async (t) => {
+  const page = await openTable(t);
+  const canvases = page.locator("#editor canvas[data-soeditor-canvas-target]");
+  const first = await canvases.first().boundingBox();
+  const second = await canvases.nth(1).boundingBox();
+  await page.mouse.move(first.x + 200, first.y + 260);
+  await page.mouse.wheel(0, second.y - first.y);
+  await page.waitForFunction(() => {
+    const rect = document
+      .querySelectorAll("#editor canvas[data-soeditor-canvas-target]")[1]
+      ?.getBoundingClientRect();
+    return (
+      rect &&
+      rect.top <
+        document.querySelector("#editor").getBoundingClientRect().top + 60
+    );
+  });
+  await canvases.nth(1).click({ position: { x: 90, y: 117 } });
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Input.imeSetComposition", {
+    text: "tan",
+    selectionStart: 3,
+    selectionEnd: 3,
+  });
+  await cdp.send("Input.insertText", { text: "摊" });
+  await page.locator("#undo:enabled").waitFor();
+  await tableMode(page, "dom");
+  const header = page.locator("#editor th").first();
+  assert.match(await header.textContent(), /摊/);
+  assert.doesNotMatch(await header.textContent(), /tan/);
+  assert.equal(await page.locator("#editor tr").count(), 25);
+  assert.equal(await page.locator("#editor th").count(), 4);
+  await page.locator("#undo").click();
+  await header.filter({ hasText: "Booth" }).waitFor();
+});
+
+test("table: DOM controls stay inside the viewport and mobile tools follow language", async (t) => {
+  const page = await openTable(t, "dom");
+  const { y } = await tableTracks(page, "dom");
+  const rect = await page.locator("#editor").boundingBox();
+  const clipped = await page.evaluate(
+    ({ x, y }) =>
+      !document.elementFromPoint(x, y)?.closest(".soeditor-table-controls"),
+    { x: y.x + 3, y: rect.y + rect.height + 7 },
+  );
+  assert.equal(clipped, true);
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.locator("#page-outline").waitFor({ state: "hidden" });
+  await page.locator("#language").click();
+  assert.equal(await page.locator("#outline-toggle").textContent(), "表格工具");
+  await page.locator("#outline-toggle").click();
+  await tool(page, "insert-row-after").click();
+  await page.locator("#table-summary").filter({ hasText: "26 行" }).waitFor();
+  assert.ok(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  );
+});
+
+test("table: DOM resizing at 75% persists document units without shrinking other columns", async (t) => {
+  const page = await openTable(t, "dom");
+  const row = page.locator("#editor tr").nth(1);
+  const cells = row.locator("td");
+  const rects = () =>
+    cells.evaluateAll((items) =>
+      items.map((cell) => {
+        const { width, height } = cell.getBoundingClientRect();
+        return { width, height };
+      }),
+    );
+  const baseline = await rects();
+  await page.locator("#zoom").selectOption("75");
+  await page.waitForFunction(
+    (width) =>
+      Math.abs(
+        document.querySelector("#editor td").getBoundingClientRect().width -
+          width * 0.75,
+      ) < 1,
+    baseline[0].width,
+  );
+  await cells.first().hover();
+  const zoomed = await rects();
+  await page.waitForFunction(
+    (w) =>
+      Math.abs(
+        document
+          .querySelector(
+            ".soeditor-table-controls-segment[data-control-axis=column]",
+          )
+          .getBoundingClientRect().width - w,
+      ) < 1,
+    zoomed[0].width,
+  );
+  const { x, y } = await tableTracks(page, "dom");
+  await dragTable(page, x.x + x.width, y.y + 14, -15, 0);
+  await page.locator('[data-action="reset-widths"]:enabled').waitFor();
+  const after = await rects();
+  assert.ok(Math.abs(after[0].width - zoomed[0].width + 15) < 1);
+  assert.ok(Math.abs(after[1].width - zoomed[1].width) < 1);
+  const resized = await tableTracks(page, "dom");
+  await dragTable(
+    page,
+    resized.x.x + 46,
+    resized.y.y + resized.y.height,
+    0,
+    24,
+  );
+  await page.locator('[data-action="reset-height"]:enabled').waitFor();
+  await page.locator("#zoom").selectOption("100");
+  const full = await rects();
+  assert.ok(Math.abs(full[0].width - baseline[0].width + 20) < 1);
+  assert.ok(Math.abs(full[1].width - baseline[1].width) < 1);
+  assert.ok(Math.abs(full[0].height - baseline[0].height - 32) < 1);
+  await page.locator("#undo").click();
+  await page.waitForFunction(
+    (h) =>
+      Math.abs(
+        document.querySelector("#editor td").getBoundingClientRect().height - h,
+      ) < 1,
+    baseline[0].height,
+  );
+  await page.locator("#undo").click();
+  await page.waitForFunction(
+    (w) =>
+      Math.abs(
+        document.querySelector("#editor td").getBoundingClientRect().width - w,
+      ) < 1,
+    baseline[0].width,
+  );
+});
+
+test("table: dragging across sheets selects source cells without the repeated header", async (t) => {
+  const page = await openTable(t);
+  const sheets = page.locator("#editor canvas[data-soeditor-canvas-target]");
+  const first = await sheets.first().boundingBox();
+  await page.mouse.move(first.x + 200, first.y + 330);
+  await page.mouse.wheel(0, 815);
+  await page.waitForFunction(() => {
+    const paper = document
+      .querySelectorAll("#editor canvas[data-soeditor-canvas-target]")[1]
+      ?.getBoundingClientRect();
+    const host = document.querySelector("#editor").getBoundingClientRect();
+    return paper && paper.y - host.top < 370;
+  });
+  // From the last body row on page one to the first on page two, skipping
+  // the page footer, paper gap, page header and repeated table heading.
+  const second = await sheets.nth(1).boundingBox();
+  await dragTable(page, second.x + 108, second.y - 161, 160, 330);
+  await page
+    .locator("#table-summary")
+    .filter({ hasText: "4 selected" })
+    .waitFor();
+  await tool(page, "fill-5").click();
+  await tableMode(page, "dom");
+  const cells = await page
+    .locator("#editor :is(td, th)")
+    .evaluateAll((nodes) =>
+      nodes
+        .filter((n) => n.style.backgroundColor === "rgb(237, 227, 255)")
+        .map((n) => n.textContent.trim()),
+    );
+  assert.deepEqual(cells, ["B–03", "Floral marks", "B–04", "Screen prints"]);
+});

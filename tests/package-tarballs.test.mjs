@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import {
+  copyFile,
   mkdir,
   mkdtemp,
   readFile,
@@ -17,6 +18,7 @@ import { fileURLToPath } from "node:url";
 const execFileAsync = promisify(execFile);
 const repositoryRoot = fileURLToPath(new URL("../", import.meta.url));
 const libraryPackages = Object.freeze([
+  ["@soeditor/table", "soeditor-table"],
   ["@soeditor/pages", "soeditor-pages"],
   ["@soeditor/ruler", "soeditor-ruler"],
   ["@soeditor/image", "soeditor-image"],
@@ -51,7 +53,16 @@ test("packed public packages install and execute without workspace state", async
         "utf8",
       ),
     );
-    const dependencies = { lexical: coreManifest.peerDependencies.lexical };
+    const version = coreManifest.peerDependencies.lexical;
+    const dependencies = { lexical: version, "@lexical/table": version };
+    const patch = `patches/@lexical__table@${version}.patch`;
+    await mkdir(path.join(temporaryRoot, "patches"));
+    for (const file of [patch, "patches/lexical-MIT.txt"]) {
+      await copyFile(
+        path.join(repositoryRoot, file),
+        path.join(temporaryRoot, file),
+      );
+    }
     for (const [packageName, directoryName] of libraryPackages) {
       const packageDirectory = path.join(
         repositoryRoot,
@@ -115,6 +126,8 @@ test("packed public packages install and execute without workspace state", async
       [
         "packages:",
         '  - "consumer"',
+        "patchedDependencies:",
+        `  "@lexical/table@${version}": ${patch}`,
         "overrides:",
         ...libraryPackages.map(
           ([packageName]) =>
@@ -139,6 +152,16 @@ test("packed public packages install and execute without workspace state", async
     );
 
     await installWithExistingCache(temporaryRoot);
+    for (const variant of ["dev", "prod"]) {
+      const entry = `node_modules/@lexical/table/dist/LexicalTable.${variant}.js`;
+      assert.deepEqual(
+        await readFile(path.join(consumerRoot, entry)),
+        await readFile(
+          path.join(repositoryRoot, "packages/soeditor-table", entry),
+        ),
+        `consumer uses the same patched ${variant} entry`,
+      );
+    }
     for (const [name] of libraryPackages) {
       const packageRoot = path.join(consumerRoot, "node_modules", name);
       const manifest = JSON.parse(
@@ -201,6 +224,14 @@ test("packed public packages install and execute without workspace state", async
 function packedConsumerSource() {
   return `
 const entries = [
+  "@soeditor/table/ui/dom",
+  "@soeditor/table",
+  "@soeditor/table/plugins/canvas",
+  "@soeditor/table/plugins/toolbar",
+  "@soeditor/table/plugins/editing",
+  "@soeditor/table/plugins/controls",
+  "@soeditor/table/plugins/resize",
+  "@soeditor/table/plugins/nested",
   "@soeditor/image",
   "@soeditor/image/plugins/toolbar",
   "@soeditor/image/plugins/caption",
@@ -294,6 +325,7 @@ test("the example distributes font and native notices with the reviewed assets",
   const web = await readFile(path.join(dist, "browser-licenses.md"), "utf8");
   assert.match(web, /Copyright 2014-2021 Adobe .*Reserved Font Name 'Source'/);
   for (const name of [
+    "@lexical/table",
     "@lexical/link",
     "@lexical/list",
     "@floating-ui/dom",

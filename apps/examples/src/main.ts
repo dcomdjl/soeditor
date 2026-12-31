@@ -15,6 +15,7 @@ import { createSession } from "./surface-switch.js";
 
 const request = new URLSearchParams(location.search).get("example");
 const example =
+  request === "table" ||
   request === "pages" ||
   request === "rich" ||
   request === "canvas" ||
@@ -42,25 +43,35 @@ const source = document.querySelector<HTMLAnchorElement>("#source")!;
 const copy = document.querySelector<HTMLButtonElement>("#copy")!;
 const copied = document.querySelector<HTMLElement>("#copied")!;
 const file =
-  example === "pages"
-    ? "paged"
-    : example === "rich"
-      ? "rich-text"
-      : example === "switch"
-        ? "surface-switch"
-        : "basic-" + example;
+  example === "table"
+    ? "table"
+    : example === "pages"
+      ? "paged"
+      : example === "rich"
+        ? "rich-text"
+        : example === "switch"
+          ? "surface-switch"
+          : "basic-" + example;
 source.href = `https://github.com/dcomdjl/soeditor/blob/main/apps/examples/src/${file}.ts`;
 modes.hidden = example === "dom" || example === "canvas";
 
 function renderLabels() {
   const labels = {
+    table: text("表格文档", "Tables"),
     pages: text("分页文档", "Pages"),
     rich: text("富文本编辑器", "Rich text"),
     switch: text("双模式切换", "Switch modes"),
     dom: text("基础 DOM", "DOM only"),
     canvas: text("基础 Canvas", "Canvas only"),
   };
-  for (const key of ["pages", "rich", "switch", "dom", "canvas"] as const) {
+  for (const key of [
+    "table",
+    "pages",
+    "rich",
+    "switch",
+    "dom",
+    "canvas",
+  ] as const) {
     const anchor = document.querySelector<HTMLAnchorElement>(
       `[data-example="${key}"]`,
     )!;
@@ -74,6 +85,10 @@ function renderLabels() {
   document.title = labels[example] + " · Soeditor";
   document.querySelector("h1")!.textContent = labels[example];
   document.querySelector("#intro")!.textContent = {
+    table: text(
+      "拖选多格进行合并或填色，拖动边线调整行列尺寸。Canvas 续页会重复表头。",
+      "Drag across cells to merge or fill them. Drag a border to resize. Canvas repeats the header on each page.",
+    ),
     pages: text(
       "用大纲跳转到标题，试试修改边距。双击页眉或页脚进行编辑，按 Esc 返回正文。",
       "Jump to a heading or adjust the margins. Double-click a header or footer to edit it. Press Esc to return.",
@@ -109,7 +124,7 @@ function renderLabels() {
   language.lang = text("en", "zh-CN");
   language.textContent = text("English", "中文");
   document.querySelector("#scope")!.textContent =
-    example === "pages"
+    example === "pages" || example === "table"
       ? text(
           "本地图片不会上传，复制的 JSON 仅包含临时图片地址。刷新页面会重置文档。",
           "Local images stay in this tab. Copied JSON contains temporary image URLs. Reloading resets your document.",
@@ -136,7 +151,8 @@ const extensions =
         (await import("@soeditor/surface-canvas/extension"))
           .CanvasSurfaceExtension,
       ];
-const pages = example === "pages" ? await import("./paged.js") : null;
+const table = example === "table" ? await import("./table.js") : null;
+const pages = example === "pages" || table ? await import("./paged.js") : null;
 const rich =
   example === "rich" || pages ? await import("./rich-text.js") : null;
 const editor = createEditor({
@@ -144,6 +160,7 @@ const editor = createEditor({
     ...extensions,
     ...(rich?.extensions ?? []),
     ...(pages?.pageExtensions ?? []),
+    ...(table?.tableExtensions ?? []),
   ],
   ...(rich
     ? {
@@ -176,6 +193,12 @@ const renderRich = rich?.mountRichText(
 const renderPages = pages?.mountPages(
   editor,
   root,
+  () => session.current,
+  signal,
+);
+
+const renderTable = table?.mountTableTools(
+  editor,
   () => session.current,
   signal,
 );
@@ -247,6 +270,7 @@ for (const [button, canRun, run] of [
 editor.update(
   () => {
     $getRoot().clear();
+    if (table) return table.$insertTableDocument();
     if (pages) return pages.$insertPagedDocument();
     if (rich) return rich.$insertExample();
     for (const line of sample())
@@ -259,6 +283,7 @@ editor.dispatchCommand(CLEAR_HISTORY_COMMAND, undefined);
 function showStatus() {
   renderRich?.(session.current);
   renderPages?.();
+  renderTable?.(session.current);
   language.disabled = false;
   const kind = session.current?.kind;
   if (kind) status.dataset.ready = kind;

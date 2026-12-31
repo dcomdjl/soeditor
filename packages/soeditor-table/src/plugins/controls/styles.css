@@ -1,0 +1,271 @@
+.soeditor-table-controls {
+  position: fixed;
+  z-index: 80;
+  inset: 0 auto auto 0;
+  pointer-events: none;
+  color: var(--soeditor-table-accent, #2563eb);
+}
+
+.soeditor-block-grid-controls {
+  position: absolute;
+  z-index: 80;
+  inset: 0 auto auto 0;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: visible;
+  pointer-events: none;
+  color: var(--soeditor-block-grid-controls-button-foreground, #2563eb);
+  --soeditor-table-accent: var(
+    --soeditor-block-grid-controls-button-foreground,
+    #2563eb
+  );
+  --soeditor-table-border: var(--soeditor-block-grid-controls-rail, #cbd5e1);
+  --soeditor-table-border-strong: var(
+    --soeditor-block-grid-controls-divider,
+    #94a3b8
+  );
+  --soeditor-table-hover-tint: var(
+    --soeditor-block-grid-controls-hover,
+    rgba(37, 99, 235, 0.045)
+  );
+  --soeditor-table-selection-tint: var(
+    --soeditor-block-grid-controls-active,
+    rgba(37, 99, 235, 0.1)
+  );
+  --soeditor-table-surface: var(
+    --soeditor-block-grid-controls-button-background,
+    #fff
+  );
+  --soeditor-table-focus-ring: var(
+    --soeditor-block-grid-controls-focus-ring,
+    rgba(37, 99, 235, 0.2)
+  );
+}
+
+:is(.soeditor-table-controls, .soeditor-block-grid-controls)[hidden] {
+  display: none;
+}
+
+.soeditor-table-controls-column-rail,
+.soeditor-table-controls-row-rail,
+.soeditor-block-grid-controls-column-rail,
+.soeditor-block-grid-controls-row-rail {
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--soeditor-table-border, #cbd5e1);
+  pointer-events: auto;
+}
+
+.soeditor-table-controls-column-rail,
+.soeditor-table-controls-row-rail {
+  position: fixed;
+}
+
+.soeditor-block-grid-controls-column-rail,
+.soeditor-block-grid-controls-row-rail {
+  position: absolute;
+}
+
+:is(.soeditor-table-controls-segment, .soeditor-block-grid-controls-segment) {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.soeditor-table-controls-column-rail > .soeditor-table-controls-segment,
+.soeditor-block-grid-controls-column-rail
+  > .soeditor-block-grid-controls-segment {
+  inset-block: 0;
+}
+
+.soeditor-table-controls-row-rail > .soeditor-table-controls-segment,
+.soeditor-block-grid-controls-row-rail > .soeditor-block-grid-controls-segment {
+  inset-inline: 0;
+}
+
+.soeditor-table-controls-segment + .soeditor-table-controls-segment::before,
+.soeditor-block-grid-controls-segment
+  + .soeditor-block-grid-controls-segment::before {
+  position: absolute;
+  content: "";
+  background: var(--soeditor-table-border-strong, #94a3b8);
+}
+
+.soeditor-table-controls-column-rail > .soeditor-table-controls-segment::before,
+.soeditor-block-grid-controls-column-rail
+  > .soeditor-block-grid-controls-segment::before {
+  inset-block: 2px;
+  inset-inline-start: 0;
+  inline-size: 1px;
+}
+
+.soeditor-table-controls-row-rail > .soeditor-table-controls-segment::before,
+.soeditor-block-grid-controls-row-rail
+  > .soeditor-block-grid-controls-segment::before {
+  inset-block-start: 0;
+  inset-inline: 2px;
+  block-size: 1px;
+}
+
+:is(
+  .soeditor-table-controls-segment,
+  .soeditor-block-grid-controls-segment
+)[data-movable="true"] {
+  cursor: grab;
+}
+
+.soeditor-table-controls[data-dragging]
+  .soeditor-table-controls-segment[data-movable="true"],
+.soeditor-block-grid-controls[data-dragging]
+  .soeditor-block-grid-controls-segment[data-movable="true"] {
+  cursor: grabbing;
+}
+
+:is(.soeditor-table-controls-segment, .soeditor-block-grid-controls-segment):is(
+  :hover,
+  :focus-visible
+) {
+  background: var(--soeditor-table-hover-tint, rgba(37, 99, 235, 0.045));
+  outline: none;
+}
+
+:is(
+  .soeditor-table-controls-segment,
+  .soeditor-block-grid-controls-segment
+)[data-active="true"] {
+  background: var(--soeditor-table-selection-tint, rgba(37, 99, 235, 0.1));
+  box-shadow: inset 0 0 0 1px
+    var(
+      --soeditor-block-grid-controls-active-border,
+      var(--soeditor-table-accent, #2563eb)
+    );
+}
+
+:is(
+  .soeditor-table-controls-segment,
+  .soeditor-block-grid-controls-segment
+)[data-drop-target="true"] {
+  background: var(
+    --soeditor-block-grid-controls-drop-target,
+    var(--soeditor-table-accent, #2563eb)
+  );
+  box-shadow: 0 0 0 3px var(--soeditor-table-focus-ring, rgba(37, 99, 235, 0.2));
+}
+
+:is(
+  .soeditor-table-controls-segment,
+  .soeditor-block-grid-controls-segment
+)[data-move-disabled] {
+  cursor: pointer;
+}
+
+:is(
+  .soeditor-table-controls-add-button,
+  .soeditor-block-grid-controls-add-button
+) {
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--soeditor-table-border-strong, #94a3b8);
+  border-radius: 999px;
+  background: var(--soeditor-table-surface, #fff);
+  color: var(--soeditor-table-accent, #2563eb);
+  cursor: pointer;
+  pointer-events: auto;
+  user-select: none;
+}
+
+.soeditor-table-controls-add-button {
+  position: fixed;
+}
+
+.soeditor-block-grid-controls-add-button {
+  position: absolute;
+  border-color: var(
+    --soeditor-block-grid-controls-button-border,
+    var(--soeditor-table-border-strong, #94a3b8)
+  );
+  background: var(
+    --soeditor-block-grid-controls-button-background,
+    var(--soeditor-table-surface, #fff)
+  );
+  color: var(
+    --soeditor-block-grid-controls-button-foreground,
+    var(--soeditor-table-accent, #2563eb)
+  );
+}
+
+.soeditor-table-controls-add-button::before,
+.soeditor-table-controls-add-button::after,
+.soeditor-block-grid-controls-add-button::before,
+.soeditor-block-grid-controls-add-button::after {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  content: "";
+  background: currentColor;
+  transform: translate(-50%, -50%);
+}
+
+:is(
+  .soeditor-table-controls-add-button,
+  .soeditor-block-grid-controls-add-button
+)::before {
+  inline-size: 50%;
+  block-size: 2px;
+}
+
+:is(
+  .soeditor-table-controls-add-button,
+  .soeditor-block-grid-controls-add-button
+)::after {
+  inline-size: 2px;
+  block-size: 50%;
+}
+
+:is(
+  .soeditor-table-controls-add-button,
+  .soeditor-block-grid-controls-add-button
+):is(:hover, :focus-visible) {
+  border-color: var(--soeditor-table-accent, #2563eb);
+  background: var(--soeditor-table-hover-tint, rgba(37, 99, 235, 0.045));
+  outline: none;
+  box-shadow: 0 0 0 3px var(--soeditor-table-focus-ring, rgba(37, 99, 235, 0.2));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .soeditor-table-controls-segment,
+  .soeditor-table-controls-add-button,
+  .soeditor-block-grid-controls-segment,
+  .soeditor-block-grid-controls-add-button {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .soeditor-table-controls-column-rail,
+  .soeditor-table-controls-row-rail,
+  .soeditor-table-controls-segment[data-active="true"],
+  .soeditor-table-controls-add-button,
+  .soeditor-block-grid-controls-column-rail,
+  .soeditor-block-grid-controls-row-rail,
+  .soeditor-block-grid-controls-segment[data-active="true"],
+  .soeditor-block-grid-controls-add-button {
+    border-color: ButtonText;
+    background: Canvas;
+    color: ButtonText;
+    forced-color-adjust: auto;
+  }
+
+  .soeditor-table-controls-segment[data-active="true"],
+  .soeditor-table-controls-segment[data-drop-target="true"],
+  .soeditor-block-grid-controls-segment[data-active="true"],
+  .soeditor-block-grid-controls-segment[data-drop-target="true"] {
+    background: Highlight;
+    color: HighlightText;
+  }
+}

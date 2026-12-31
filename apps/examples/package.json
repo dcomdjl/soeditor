@@ -30,7 +30,9 @@
     "@soeditor/ruler": "workspace:*",
     "@soeditor/image": "workspace:*",
     "@soeditor/outline": "workspace:*",
-    "@lexical/rich-text": "0.54.0"
+    "@lexical/rich-text": "0.54.0",
+    "@lexical/table": "0.54.0",
+    "@soeditor/table": "workspace:*"
   },
   "devDependencies": {
     "vite": "8.3.8",

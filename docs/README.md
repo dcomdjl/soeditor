@@ -6,5 +6,6 @@
 - [扩展入口](./extensions.md)
 - [能力与限制](./capabilities.md)
 - [浏览器测试](./browser-testing.md)
+- [表格文档接入](./table-editor.md) · [Lexical Table 补丁](../patches/README.md)
 - [分页文档接入](./paged-editor.md)
 - [全部包索引](../packages/README.md)

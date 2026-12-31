@@ -48,7 +48,6 @@
     "lexical": "0.54.0"
   },
   "devDependencies": {
-    "@lexical/extension": "0.54.0",
     "@lexical/table": "0.54.0",
     "@soeditor/surface-dom": "workspace:*",
     "@soeditor/testing": "workspace:*",
@@ -58,7 +57,8 @@
     "playwright": "1.65.1",
     "tsup": "9.0.0",
     "typescript": "7.0.2",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "@soeditor/table": "workspace:*"
   },
   "license": "Apache-2.0"
 }

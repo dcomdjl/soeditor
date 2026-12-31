@@ -1,0 +1,54 @@
+.soeditor-table-resize-overlay {
+  position: fixed;
+  z-index: 79;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.soeditor-table-resize-overlay[hidden] {
+  display: none;
+}
+
+.soeditor-table-resize-handles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.soeditor-table-resize-handle {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+}
+
+.soeditor-table-resize-handle[data-resize-axis="column"] {
+  cursor: col-resize;
+}
+
+.soeditor-table-resize-handle[data-resize-axis="row"] {
+  cursor: row-resize;
+}
+
+.soeditor-table-resize-guide {
+  position: absolute;
+  border-radius: 999px;
+  background: var(--soeditor-table-resize-guide-color, #2563eb);
+  pointer-events: none;
+}
+
+.soeditor-table-resize-guide[hidden] {
+  display: none;
+}
+
+@media (forced-colors: active) {
+  .soeditor-table-resize-guide {
+    background: Highlight;
+    forced-color-adjust: auto;
+  }
+}

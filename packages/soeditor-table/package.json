@@ -1,0 +1,92 @@
+{
+  "name": "@soeditor/table",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./plugins/canvas": {
+      "types": "./dist/plugins/canvas/index.d.ts",
+      "import": "./dist/plugins/canvas/index.js"
+    },
+    "./plugins/editing": {
+      "types": "./dist/plugins/editing/index.d.ts",
+      "import": "./dist/plugins/editing/index.js"
+    },
+    "./plugins/controls": {
+      "types": "./dist/plugins/controls/index.d.ts",
+      "import": "./dist/plugins/controls/index.js"
+    },
+    "./plugins/resize": {
+      "types": "./dist/plugins/resize/index.d.ts",
+      "import": "./dist/plugins/resize/index.js"
+    },
+    "./plugins/nested": {
+      "types": "./dist/plugins/nested/index.d.ts",
+      "import": "./dist/plugins/nested/index.js"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./plugins/editing/styles.css": "./dist/plugins/editing/styles.css",
+    "./plugins/controls/styles.css": "./dist/plugins/controls/styles.css",
+    "./plugins/resize/styles.css": "./dist/plugins/resize/styles.css",
+    "./ui/dom": {
+      "types": "./dist/ui/dom/index.d.ts",
+      "import": "./dist/ui/dom/index.js"
+    },
+    "./ui/styles.css": "./dist/ui/styles.css",
+    "./plugins/toolbar": {
+      "types": "./dist/plugins/toolbar/index.d.ts",
+      "import": "./dist/plugins/toolbar/index.js"
+    }
+  },
+  "sideEffects": [
+    "./dist/styles.css",
+    "./dist/plugins/editing/styles.css",
+    "./dist/plugins/controls/styles.css",
+    "./dist/plugins/resize/styles.css",
+    "./dist/ui/styles.css"
+  ],
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup src/index.ts src/plugins/toolbar/index.ts src/ui/styles.css src/ui/dom/index.ts src/plugins/canvas/index.ts src/plugins/editing/index.ts src/plugins/controls/index.ts src/plugins/resize/index.ts src/plugins/nested/index.ts src/styles.css src/plugins/editing/styles.css src/plugins/controls/styles.css src/plugins/resize/styles.css --format esm --sourcemap --clean && tsc --project tsconfig.build.json && node ../../scripts/copy-package-legal-files.mjs",
+    "dev": "node ../../scripts/watch-package.mjs",
+    "dev:js": "tsup src/index.ts src/plugins/toolbar/index.ts src/ui/styles.css src/ui/dom/index.ts src/plugins/canvas/index.ts src/plugins/editing/index.ts src/plugins/controls/index.ts src/plugins/resize/index.ts src/plugins/nested/index.ts src/styles.css src/plugins/editing/styles.css src/plugins/controls/styles.css src/plugins/resize/styles.css --format esm --sourcemap --watch",
+    "dev:types": "tsc --project tsconfig.build.json --watch --preserveWatchOutput",
+    "prepack": "pnpm --workspace-root exec turbo run build --filter=@soeditor/table",
+    "test": "vitest run",
+    "test:browser": "vitest run --config vitest.browser.config.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@lexical/clipboard": "0.54.0",
+    "@lexical/extension": "0.54.0",
+    "@lexical/html": "0.54.0",
+    "@lexical/table": "0.54.0",
+    "@soeditor/core": "workspace:*",
+    "@soeditor/surface-canvas": "workspace:*"
+  },
+  "peerDependencies": {
+    "lexical": "0.54.0"
+  },
+  "devDependencies": {
+    "@fontsource/roboto": "5.3.0",
+    "@soeditor/surface-dom": "workspace:*",
+    "@soeditor/testing": "workspace:*",
+    "@vitest/browser-playwright": "5.1.2",
+    "canvaskit-wasm": "0.42.0",
+    "happy-dom": "21.0.4",
+    "lexical": "0.54.0",
+    "playwright": "1.65.1",
+    "tsup": "9.0.0",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  },
+  "license": "Apache-2.0"
+}

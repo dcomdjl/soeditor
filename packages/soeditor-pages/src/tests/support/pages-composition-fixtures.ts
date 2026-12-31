@@ -17,20 +17,13 @@ import {
   type FlowLayoutArtifact,
   fragmentCanvasLinearFlow,
 } from "@soeditor/testing";
-import { getExtensionDependencyFromEditor } from "@lexical/extension";
+import { TableExtension } from "@soeditor/table";
 import {
-  CanvasSurfaceExtension,
-  defineCanvasNodeAdapter,
-} from "@soeditor/surface-canvas/extension";
-import {
-  TableExtension,
-  TableNode,
-  TableRowNode,
-  TableCellNode,
   $createTableNodeWithDimensions,
   $isTableCellNode,
   $isTableRowNode,
 } from "@lexical/table";
+import { TableCanvasPluginExtension } from "@soeditor/table/plugins/canvas";
 
 import { normalizePageFormat } from "../../model/page-format.js";
 import { composePagesDocument } from "../../composition/pages-compose-artifact.js";
@@ -123,92 +116,37 @@ export function createTableFlow(
   rowCount: number,
   width: number,
 ): CanvasFlowArtifact {
-  // A one-column layout fixture isolates row fragmentation from table editing.
-  const editor = createTestEditor(TableExtension);
-  const canvas = getExtensionDependencyFromEditor(
-    editor,
-    CanvasSurfaceExtension,
-  ).output;
-  const removeRow = canvas.registerNodeAdapter(
-    defineCanvasNodeAdapter({
-      id: "fixture/pages-row",
-      node: TableRowNode,
-      editing: "children",
-      project(node, context) {
-        return context.blockContainer(node);
-      },
-    }),
+  const editor = createTestEditor(TableExtension, TableCanvasPluginExtension);
+  editor.update(
+    () => {
+      const table = $createTableNodeWithDimensions(rowCount, 1, false);
+      table.getChildren().forEach((row, rowIndex) => {
+        if (!$isTableRowNode(row)) {
+          throw new Error("expected a TableRowNode fixture");
+        }
+        const cell = row.getFirstChild();
+        if (!$isTableCellNode(cell)) {
+          throw new Error("expected a TableCellNode fixture");
+        }
+        cell
+          .clear()
+          .append(
+            $createParagraphNode().append($createTextNode(`row-${rowIndex}`)),
+          );
+      });
+      $getRoot().clear().append(table);
+    },
+    { discrete: true },
   );
-  const removeCell = canvas.registerNodeAdapter(
-    defineCanvasNodeAdapter({
-      id: "fixture/pages-cell",
-      node: TableCellNode,
-      editing: "children",
-      project(node, context) {
-        return context.blockContainer(node);
-      },
-    }),
-  );
-  const remove = canvas.registerNodeAdapter(
-    defineCanvasNodeAdapter({
-      id: "fixture/pages-grid",
-      node: TableNode,
-      editing: "children",
-      project(node, context) {
-        return context.blockGrid(node, {
-          columnWidths: [width],
-          rowHeights: Array(rowCount).fill(36),
-          cellPadding: 8,
-          lineHeight: 20,
-          borderColor: "#cbd5e1",
-          cells: node.getChildren().map((child, row) => {
-            if (!$isTableRowNode(child)) throw new Error("Expected a row");
-            return {
-              key: child.getFirstChildOrThrow().getKey(),
-              row,
-              column: 0,
-            };
-          }),
-        });
-      },
-    }),
-  );
-  try {
-    editor.update(
-      () => {
-        const table = $createTableNodeWithDimensions(rowCount, 1, false);
-        table.getChildren().forEach((row, rowIndex) => {
-          if (!$isTableRowNode(row)) {
-            throw new Error("expected a TableRowNode fixture");
-          }
-          const cell = row.getFirstChild();
-          if (!$isTableCellNode(cell)) {
-            throw new Error("expected a TableCellNode fixture");
-          }
-          cell
-            .clear()
-            .append(
-              $createParagraphNode().append($createTextNode(`row-${rowIndex}`)),
-            );
-        });
-        $getRoot().clear().append(table);
-      },
-      { discrete: true },
-    );
-    const layout = layoutEditorStateForTest(editor, {
-      width,
-      padding: 0,
-      lineHeight: 20,
-      measureText: (text) => text.length * 10,
-    });
-    const rootKey = editor.getEditorState().read(() => $getRoot().getKey());
-    return createFlowArtifact(id, storyId, rootKey, layout);
-  } finally {
-    remove();
-    removeCell();
-    removeRow();
-    editor.dispose();
-  }
+  const layout = layoutEditorStateForTest(editor, {
+    width,
+    padding: 0,
+    lineHeight: 20,
+    measureText: (text) => text.length * 10,
+  });
+  const rootKey = editor.getEditorState().read(() => $getRoot().getKey());
+  editor.dispose();
+  return createFlowArtifact(id, storyId, rootKey, layout);
 }
 
 function createFlowArtifact(

@@ -1,0 +1,71 @@
+.soeditor-table-authoring {
+  color: var(--soeditor-table-ui-foreground, #0f172a);
+  background: var(--soeditor-table-ui-background, #fff);
+  border: 1px solid var(--soeditor-table-ui-border, #e2e8f0);
+  border-radius: 10px;
+  padding: 12px;
+  font:
+    12px/1.5 system-ui,
+    sans-serif;
+}
+.soeditor-table-authoring-panel {
+  width: min(304px, calc(100vw - 48px));
+  max-height: 65vh;
+  overflow: auto;
+}
+.soeditor-table-authoring [hidden] {
+  display: none;
+}
+.soeditor-table-authoring label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 8px 0;
+  color: var(--muted-foreground, #475569);
+}
+.soeditor-table-authoring input:not([type="checkbox"]),
+.soeditor-table-authoring select {
+  width: 148px;
+  min-width: 0;
+  height: 28px;
+  color: var(--soeditor-table-ui-foreground, #0f172a);
+}
+.soeditor-table-authoring button,
+.soeditor-table-authoring input,
+.soeditor-table-authoring select {
+  color: inherit;
+  font: inherit;
+  background: var(--soeditor-table-ui-background, #fff);
+  border: 1px solid var(--soeditor-table-ui-border, #d8e0ea);
+  border-radius: 7px;
+  padding: 4px 8px;
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease;
+}
+.soeditor-table-authoring button {
+  cursor: pointer;
+  font-weight: 500;
+  color: var(--soeditor-table-ui-foreground, #0f172a);
+}
+.soeditor-table-authoring button:hover:not(:disabled) {
+  background: var(--accent, #eff4ff);
+  border-color: var(--soeditor-table-ui-accent, #2563eb);
+  color: var(--accent-foreground, #1d4ed8);
+}
+.soeditor-table-authoring :disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+.soeditor-table-authoring :focus-visible {
+  outline: 2px solid var(--soeditor-table-ui-accent, #2563eb);
+  outline-offset: 1px;
+}
+.soeditor-table-authoring [role="alert"] {
+  margin-top: 6px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: rgb(220 38 38 / 8%);
+  color: var(--soeditor-table-ui-error, #dc2626);
+}
