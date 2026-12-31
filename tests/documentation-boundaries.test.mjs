@@ -26,7 +26,7 @@ test("every package has an indexed README and examples use public APIs", async (
       intro.includes(`](https://dcomdjl.github.io/soeditor/${suffix})`),
       readme,
     );
-    for (const example of ["dom", "canvas"]) {
+    for (const example of ["dom", "canvas", "rich"]) {
       const query = "?example=" + example + (suffix ? "&lang=en" : "");
       assert.ok(
         intro.includes(`](https://dcomdjl.github.io/soeditor/${query})`),
@@ -42,7 +42,12 @@ test("every package has an indexed README and examples use public APIs", async (
       "createCanvasKitGraphicsProvider",
     ])
       assert.ok(intro.includes(api), api);
-    for (const example of ["basic-dom", "basic-canvas", "surface-switch"])
+    for (const example of [
+      "basic-dom",
+      "basic-canvas",
+      "surface-switch",
+      "rich-text",
+    ])
       assert.ok(intro.includes(`./apps/examples/src/${example}.ts`));
   }
 });

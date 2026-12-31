@@ -8,6 +8,7 @@ export function createSession(
   editor: ReturnType<typeof createEditor>,
   root: HTMLElement,
   report: (message: string) => void,
+  rich = false,
 ) {
   const lifetime = new AbortController();
   const { signal } = lifetime;
@@ -29,7 +30,7 @@ export function createSession(
     if (kind === "canvas" && !canvas) {
       const { prepareCanvas } = await import("./basic-canvas.js");
       signal.throwIfAborted();
-      canvas = await prepareCanvas(signal);
+      canvas = await prepareCanvas(signal, rich);
     }
     signal.throwIfAborted();
     if (isEditorComposing(editor))

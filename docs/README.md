@@ -6,4 +6,4 @@
 - [扩展入口](./extensions.md)
 - [能力与限制](./capabilities.md)
 - [浏览器测试](./browser-testing.md)
-- [基础包索引](../packages/README.md)
+- [基础包和富文本扩展](../packages/README.md)

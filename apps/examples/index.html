@@ -36,6 +36,7 @@
           >Soeditor
         </div>
         <nav aria-label="示例">
+          <a href="?example=rich" data-example="rich">富文本编辑器</a>
           <a href="./" data-example="switch">双模式切换</a>
           <a href="?example=dom" data-example="dom">基础 DOM</a>
           <a href="?example=canvas" data-example="canvas">基础 Canvas</a>
@@ -81,11 +82,74 @@
               ><span>重做</span>
             </button>
           </div>
+          <div id="rich-tools" role="group" hidden>
+            <button id="bold"><b>B</b></button>
+            <button id="italic"><i>I</i></button>
+            <button id="underline"><u>U</u></button>
+            <button id="link">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="m10 13 4-4m-4 7-2 2a4 4 0 0 1-6-6l4-4a4 4 0 0 1 6 0m2 0 2-2a4 4 0 0 1 6 6l-4 4a4 4 0 0 1-6 0"
+                />
+              </svg>
+            </button>
+            <span class="divider"></span>
+            <button id="bullet">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M8 5h13M8 12h13M8 19h13M3 5h.3M3 12h.3M3 19h.3" />
+              </svg>
+            </button>
+            <button id="number">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M10 6h11M10 17h11M3 4l2-1v6M3 15a2 2 0 1 1 3 1.7L3 20h4"
+                />
+              </svg>
+            </button>
+            <span class="divider"></span>
+            <button id="find" aria-controls="find-panel" aria-expanded="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="10" cy="10" r="7" />
+                <path d="m15 15 6 6" />
+              </svg>
+            </button>
+          </div>
           <div id="modes" role="group" aria-label="编辑方式">
             <button data-kind="dom" aria-pressed="false">DOM</button>
             <button data-kind="canvas" aria-pressed="false">Canvas</button>
           </div>
         </div>
+        <form id="find-panel" hidden>
+          <div>
+            <input id="query" autocomplete="off" /><output></output>
+            <button type="button" id="previous">↑</button
+            ><button type="button" id="next">↓</button>
+            <button type="button" id="close-find">×</button>
+          </div>
+          <div>
+            <input id="replacement" autocomplete="off" />
+            <button type="button" id="replace"><span></span></button
+            ><button type="button" id="replace-all"><span></span></button>
+          </div>
+        </form>
+        <dialog id="link-dialog" aria-labelledby="url-label">
+          <form method="dialog">
+            <label id="url-label" for="url"></label>
+            <input
+              id="url"
+              placeholder="https://"
+              type="text"
+              inputmode="url"
+              autofocus
+              autocomplete="off"
+            />
+            <div>
+              <button id="apply-link" value="apply"><span></span></button
+              ><button id="cancel-link" value="cancel"><span></span></button
+              ><button id="unlink" value="remove"><span></span></button>
+            </div>
+          </form>
+        </dialog>
         <div class="paper"><div id="editor" aria-label="正文"></div></div>
         <footer>
           <span id="status" role="status">正在初始化</span

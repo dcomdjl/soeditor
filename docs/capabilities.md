@@ -5,9 +5,12 @@
 | 正文、逻辑选区、撤销与重做 | 同一个 Lexical 编辑器            | 同一个 Lexical 编辑器                        |
 | 输入和文字排版             | 浏览器原生编辑区                 | 隐藏输入区接收输入，SkParagraph 排版         |
 | 字体                       | 浏览器及应用 CSS                 | 应用提供字体字节和 WASM                      |
+| 富文本                     | 粗体、斜体、下划线、链接和列表   | 共享格式与节点，字形依赖所加载的字体         |
+| 查找与替换                 | 原生高亮或矩形覆盖               | 基于当前布局的匹配高亮                       |
+| 双击选词                   | Lexical 选区                     | 使用相同的选词规则                           |
 | 无障碍                     | 使用原生语义，仍需按目标环境验证 | 当前不提供完整辅助技术支持                   |
 | 输入法                     | 浏览器及系统行为可能有差异       | 有组合输入自动化测试，系统输入法矩阵尚未验证 |
 
-示例展示连续正文编辑。逻辑选区可随编辑器保留，视觉位置、方向键和断行行为可能有差异。已知的跨平台差异见[光标测试](../packages/soeditor-testing/src/integration/caret-parity.browser.test.ts)。
+[富文本示例](../apps/examples/src/rich-text.ts)使用原生 DOM 工具栏，提供项目和编号列表、普通查找与替换。列表包还支持待办项，搜索包还支持正则匹配。Canvas 展示链接并支持编辑地址，不自动跳转网页。逻辑选区可随编辑器保留，视觉位置、方向键和断行行为可能有差异。已知的跨平台差异见[光标测试](../packages/soeditor-testing/src/integration/caret-parity.browser.test.ts)。
 
 当前以 Chromium 为默认测试目标。Firefox 与 WebKit 可按需运行。源码候选版不承诺接口或持久化格式的长期兼容。带有 `/testing` 的入口和[仅供测试的内核导出](../tests/kernel-test-exports.mjs)不应用于生产代码。

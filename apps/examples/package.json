@@ -18,7 +18,14 @@
     "@fontsource/noto-sans-sc": "5.3.1",
     "@fontsource/roboto": "5.3.0",
     "lexical": "0.54.0",
-    "canvaskit-wasm": "0.42.0"
+    "canvaskit-wasm": "0.42.0",
+    "@soeditor/link": "workspace:*",
+    "@soeditor/list": "workspace:*",
+    "@soeditor/search": "workspace:*",
+    "@soeditor/text-format": "workspace:*",
+    "@soeditor/toolbar": "workspace:*",
+    "@soeditor/word-selection": "workspace:*",
+    "@fontsource/noto-sans-symbols-2": "5.3.0"
   },
   "devDependencies": {
     "vite": "8.3.8",

@@ -1,0 +1,96 @@
+.soeditor-toolbar {
+  position: fixed;
+  z-index: var(--soeditor-toolbar-z-index, 1250);
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  max-width: calc(100vw - 16px);
+  padding: 4px;
+  border: 1px solid var(--soeditor-toolbar-border, var(--border, #e2e8f0));
+  border-radius: 10px;
+  background: var(--soeditor-toolbar-background, var(--popover, #fff));
+  color: var(--soeditor-toolbar-foreground, var(--popover-foreground, #0f172a));
+  box-shadow: var(
+    --soeditor-toolbar-shadow,
+    0 8px 24px -4px rgb(15 23 42 / 12%),
+    0 2px 8px -2px rgb(15 23 42 / 6%)
+  );
+  backdrop-filter: blur(12px);
+  font:
+    13px/1.5 system-ui,
+    sans-serif;
+}
+.soeditor-toolbar[hidden],
+.soeditor-toolbar [hidden] {
+  display: none;
+}
+.soeditor-toolbar-arrow {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  pointer-events: none;
+  transform: rotate(45deg);
+  background: var(--popover, #fff);
+  border-color: var(--soeditor-toolbar-border, var(--border, #e2e8f0));
+}
+.soeditor-toolbar-arrow[data-side="top"] {
+  border-right: 1px solid;
+  border-bottom: 1px solid;
+  border-color: inherit;
+}
+.soeditor-toolbar-arrow[data-side="bottom"] {
+  border-top: 1px solid;
+  border-left: 1px solid;
+  border-color: inherit;
+}
+.soeditor-toolbar-button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+.soeditor-toolbar-button svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 1.75;
+}
+.soeditor-toolbar-button:hover:not(:disabled),
+.soeditor-toolbar-button[aria-pressed="true"] {
+  background: var(--soeditor-toolbar-hover, var(--accent, #eff4ff));
+  color: var(
+    --soeditor-toolbar-hover-foreground,
+    var(--accent-foreground, #1d4ed8)
+  );
+}
+.soeditor-toolbar-button[aria-pressed="mixed"] {
+  outline: 1px dashed currentColor;
+  outline-offset: -3px;
+}
+.soeditor-toolbar-button:focus-visible {
+  outline: 2px solid var(--soeditor-toolbar-focus, var(--ring, #2563eb));
+  outline-offset: -2px;
+}
+.soeditor-toolbar-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.soeditor-toolbar-separator {
+  width: 1px;
+  height: 16px;
+  margin: 0 3px;
+  flex-shrink: 0;
+  background: var(--soeditor-toolbar-border, var(--border, #e2e8f0));
+}

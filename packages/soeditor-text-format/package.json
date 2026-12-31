@@ -1,0 +1,58 @@
+{
+  "name": "@soeditor/text-format",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./plugins/selection-toolbar": {
+      "types": "./dist/plugins/selection-toolbar/index.d.ts",
+      "import": "./dist/plugins/selection-toolbar/index.js"
+    },
+    "./ui/dom": {
+      "types": "./dist/ui/dom/index.d.ts",
+      "import": "./dist/ui/dom/index.js"
+    },
+    "./ui/styles.css": "./dist/ui/styles.css"
+  },
+  "sideEffects": [
+    "./dist/ui/styles.css"
+  ],
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup src/index.ts src/plugins/selection-toolbar/index.ts src/ui/dom/index.ts --format esm --sourcemap --clean && tsc --project tsconfig.build.json && node --input-type=module --eval \"import { copyFileSync, mkdirSync } from 'node:fs'; mkdirSync('dist/ui', { recursive: true }); copyFileSync('src/ui/styles.css', 'dist/ui/styles.css');\" && node ../../scripts/copy-package-legal-files.mjs",
+    "dev": "node ../../scripts/watch-package.mjs --copy src/ui/styles.css dist/ui/styles.css",
+    "dev:js": "tsup src/index.ts src/plugins/selection-toolbar/index.ts src/ui/dom/index.ts --format esm --sourcemap --watch",
+    "dev:types": "tsc --project tsconfig.build.json --watch --preserveWatchOutput",
+    "prepack": "pnpm --workspace-root exec turbo run build --filter=@soeditor/text-format",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@lexical/rich-text": "0.54.0",
+    "@lexical/selection": "0.54.0",
+    "@soeditor/core": "workspace:*",
+    "@soeditor/surface-canvas": "workspace:*",
+    "@soeditor/toolbar": "workspace:*"
+  },
+  "peerDependencies": {
+    "lexical": "0.54.0"
+  },
+  "devDependencies": {
+    "@soeditor/surface-dom": "workspace:*",
+    "@soeditor/testing": "workspace:*",
+    "happy-dom": "21.0.4",
+    "lexical": "0.54.0",
+    "tsup": "9.0.0",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  },
+  "license": "Apache-2.0"
+}

@@ -16,8 +16,15 @@ import { fileURLToPath } from "node:url";
 
 const execFileAsync = promisify(execFile);
 const repositoryRoot = fileURLToPath(new URL("../", import.meta.url));
-const infrastructurePackages = Object.freeze([
+const libraryPackages = Object.freeze([
   ["@soeditor/core", "soeditor-core"],
+  ["@soeditor/link", "soeditor-link"],
+  ["@soeditor/list", "soeditor-list"],
+  ["@soeditor/search", "soeditor-search"],
+  ["@soeditor/text-format", "soeditor-text-format"],
+  ["@soeditor/toolbar", "soeditor-toolbar"],
+  ["@soeditor/word-selection", "soeditor-word-selection"],
+
   ["@soeditor/render-kernel", "soeditor-render-kernel"],
   ["@soeditor/surface-canvas", "soeditor-surface-canvas"],
   ["@soeditor/surface-dom", "soeditor-surface-dom"],
@@ -25,7 +32,7 @@ const infrastructurePackages = Object.freeze([
   ["@soeditor/testing", "soeditor-testing"],
 ]);
 
-test("packed infrastructure packages install and execute without workspace state", async () => {
+test("packed public packages install and execute without workspace state", async () => {
   const temporaryRoot = await mkdtemp(
     path.join(tmpdir(), "soeditor-packed-consumer-"),
   );
@@ -41,7 +48,7 @@ test("packed infrastructure packages install and execute without workspace state
       ),
     );
     const dependencies = { lexical: coreManifest.peerDependencies.lexical };
-    for (const [packageName, directoryName] of infrastructurePackages) {
+    for (const [packageName, directoryName] of libraryPackages) {
       const packageDirectory = path.join(
         repositoryRoot,
         "packages",
@@ -60,6 +67,9 @@ test("packed infrastructure packages install and execute without workspace state
       );
       const packed = JSON.parse(stdout);
       assert.equal(packed.name, packageName);
+      const manifest = JSON.parse(
+        await readFile(path.join(packageDirectory, "package.json"), "utf8"),
+      );
       const packedPaths = packed.files.map(({ path: file }) => file);
       assert.ok(
         packedPaths.includes("dist/THIRD_PARTY_NOTICES.md"),
@@ -70,7 +80,10 @@ test("packed infrastructure packages install and execute without workspace state
           (file) =>
             file.startsWith("dist/") &&
             file.endsWith(".js") &&
-            file.split("/").length > 2,
+            file.split("/").length > 2 &&
+            !Object.values(manifest.exports).some(
+              (entry) => entry.import === "./" + file,
+            ),
         ),
         [],
         `${packageName} must not publish tsc-duplicated internal runtime modules`,
@@ -99,7 +112,7 @@ test("packed infrastructure packages install and execute without workspace state
         "packages:",
         '  - "consumer"',
         "overrides:",
-        ...infrastructurePackages.map(
+        ...libraryPackages.map(
           ([packageName]) =>
             `  ${JSON.stringify(`${packageName}@0.0.0`)}: ${JSON.stringify(
               dependencies[packageName],
@@ -122,12 +135,21 @@ test("packed infrastructure packages install and execute without workspace state
     );
 
     await installWithExistingCache(temporaryRoot);
-    for (const [name] of infrastructurePackages) {
+    for (const [name] of libraryPackages) {
       const packageRoot = path.join(consumerRoot, "node_modules", name);
       const manifest = JSON.parse(
         await readFile(path.join(packageRoot, "package.json"), "utf8"),
       );
       assert.equal(manifest.license, "Apache-2.0", name);
+      assert.doesNotMatch(JSON.stringify(manifest), /workspace:/u, name);
+      for (const target of Object.values(manifest.exports)) {
+        if (typeof target !== "string" || !target.endsWith(".css")) continue;
+        assert.ok(manifest.sideEffects.includes(target), name);
+        assert.ok(
+          (await readFile(path.join(packageRoot, target))).length,
+          name,
+        );
+      }
       for (const filename of [
         "LICENSE",
         "NOTICE",
@@ -175,6 +197,16 @@ test("packed infrastructure packages install and execute without workspace state
 function packedConsumerSource() {
   return `
 const entries = [
+  "@soeditor/toolbar",
+  "@soeditor/word-selection",
+  "@soeditor/toolbar/ui/dom",
+  "@soeditor/text-format",
+  "@soeditor/text-format/plugins/selection-toolbar",
+  "@soeditor/text-format/ui/dom",
+  "@soeditor/link",
+  "@soeditor/list",
+  "@soeditor/search",
+  "@soeditor/search/ui/dom",
   "@soeditor/core",
   "@soeditor/core/surface",
   "@soeditor/render-kernel",
@@ -232,6 +264,7 @@ test("the example distributes font and native notices with the reviewed assets",
     "third-party/canvaskit.txt",
     "third-party/noto-sans-sc-OFL.txt",
     "third-party/roboto-OFL.txt",
+    "third-party/noto-sans-symbols-2-OFL.txt",
   ]) {
     assert.deepEqual(
       await readFile(path.join(dist, file)),
@@ -241,6 +274,19 @@ test("the example distributes font and native notices with the reviewed assets",
   }
   const web = await readFile(path.join(dist, "browser-licenses.md"), "utf8");
   assert.match(web, /Copyright 2014-2021 Adobe .*Reserved Font Name 'Source'/);
+  for (const name of [
+    "@lexical/link",
+    "@lexical/list",
+    "@floating-ui/dom",
+    "@floating-ui/core",
+    "@floating-ui/utils",
+    "@fontsource/noto-sans-symbols-2",
+  ]) {
+    assert.ok(
+      web.includes("## " + name + " - "),
+      name + " missing from example notices",
+    );
+  }
   const native = await readFile(
     path.join(dist, "third-party/canvaskit.txt"),
     "utf8",

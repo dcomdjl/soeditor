@@ -5,21 +5,31 @@ import { createCanvasKitGraphicsProvider } from "@soeditor/canvaskit";
 import { attachCanvasSurface } from "@soeditor/surface-canvas";
 import type { LexicalEditor } from "lexical";
 
-async function font(family: string, url: string, signal: AbortSignal) {
+async function font(
+  family: string,
+  url: string,
+  signal: AbortSignal,
+  weight = 400,
+  slant: "upright" | "italic" = "upright",
+) {
   const response = await fetch(url, { signal });
   if (!response.ok) throw new Error(`${family} HTTP ${response.status}`);
   return {
-    id: family,
+    id: [family, weight, slant].join("-"),
     family,
     bytes: await response.arrayBuffer(),
-    style: { weight: 400, width: "normal", slant: "upright" } as const,
+    style: { weight, width: "normal", slant } as const,
   };
 }
 
-export async function prepareCanvas(signal: AbortSignal) {
+export async function prepareCanvas(signal: AbortSignal, rich = false) {
+  const extra = rich ? (await import("./rich-fonts.js")).richFonts : [];
   const fonts = await Promise.all([
     font("Roboto", latin, signal),
     font("Noto Sans SC", chinese, signal),
+    ...extra.map(([family, url, weight, slant]) =>
+      font(family, url, signal, weight, slant),
+    ),
   ]);
   signal.throwIfAborted();
   const graphicsProvider = await createCanvasKitGraphicsProvider({
@@ -37,7 +47,7 @@ export async function prepareCanvas(signal: AbortSignal) {
           padding: 0,
           blockGap: 16,
           textStyle: {
-            fontFamilies: fonts.map((face) => face.family),
+            fontFamilies: [...new Set(fonts.map((face) => face.family))],
             fontSize: 17,
             fontWeight: 400,
             heightMultiplier: 1.8,

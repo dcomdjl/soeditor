@@ -1,0 +1,298 @@
+:where(.soeditor-list-ul, .soeditor-list-ol, .soeditor-list-check) {
+  --_soeditor-list-accent-color: var(--soeditor-list-accent-color, #2563eb);
+  --_soeditor-list-accent-foreground-color: var(
+    --soeditor-list-accent-foreground-color,
+    #fff
+  );
+  --_soeditor-list-focus-ring-color: var(
+    --soeditor-list-focus-ring-color,
+    rgb(37 99 235 / 20%)
+  );
+  --_soeditor-list-hover-shadow-color: var(
+    --soeditor-list-hover-shadow-color,
+    rgba(37, 99, 235, 0.2)
+  );
+  --_soeditor-list-marker-color: var(--soeditor-list-marker-color, #64748b);
+  --_soeditor-list-ordered-marker-weight: var(
+    --soeditor-list-ordered-marker-weight,
+    600
+  );
+  --_soeditor-list-muted-color: var(--soeditor-list-muted-color, #64748b);
+  --_soeditor-list-border-color: var(--soeditor-list-border-color, #cbd5e1);
+  --_soeditor-list-surface-color: var(--soeditor-list-surface-color, #fff);
+  --_soeditor-list-hover-surface-color: var(
+    --soeditor-list-hover-surface-color,
+    #f8fafc
+  );
+  --_soeditor-list-focus-surface-color: var(
+    --soeditor-list-focus-surface-color,
+    #eff6ff
+  );
+  --_soeditor-list-marker-inline-size: var(
+    --soeditor-list-marker-inline-size,
+    24px
+  );
+  --_soeditor-list-marker-gap: var(--soeditor-list-marker-gap, 8px);
+  --_soeditor-list-checklist-size: var(--soeditor-list-checklist-size, 20px);
+  --_soeditor-list-checklist-border-width: var(
+    --soeditor-list-checklist-border-width,
+    1px
+  );
+  --_soeditor-list-checklist-border-radius: var(
+    --soeditor-list-checklist-border-radius,
+    4px
+  );
+  --_soeditor-list-bullet: "•";
+
+  display: flex;
+  padding-inline-start: 1.25lh;
+  margin: 0;
+  flex-direction: column;
+  gap: var(--soeditor-flow-block-gap, 0.35lh);
+  list-style: none;
+}
+
+:where(.soeditor-list-item) {
+  position: relative;
+  box-sizing: border-box;
+  padding-inline-start: calc(
+    var(--_soeditor-list-marker-inline-size) + var(--_soeditor-list-marker-gap)
+  );
+  margin: 0;
+  border-radius: 0.375em;
+  transition:
+    color 140ms ease,
+    background-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+:where(.soeditor-list-ul.ul1) {
+  --_soeditor-list-bullet: "◦";
+}
+
+:where(.soeditor-list-ul.ul2) {
+  --_soeditor-list-bullet: "▪";
+}
+
+:where(
+  .soeditor-list-ul > .soeditor-list-item:not(.soeditor-list-nested-item)
+)::before,
+:where(
+  .soeditor-list-ol > .soeditor-list-item:not(.soeditor-list-nested-item)
+)::before {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  box-sizing: border-box;
+  inline-size: var(--_soeditor-list-marker-inline-size);
+  color: var(--_soeditor-list-marker-color);
+  font: inherit;
+  line-height: inherit;
+  text-align: start;
+}
+
+:where(
+  .soeditor-list-ul > .soeditor-list-item:not(.soeditor-list-nested-item)
+)::before {
+  content: var(--_soeditor-list-bullet);
+  color: var(--_soeditor-list-marker-color);
+}
+
+:where(
+  .soeditor-list-ol > .soeditor-list-item:not(.soeditor-list-nested-item)
+)::before {
+  /* Lexical writes li[value] only when native numbering needs a correction. */
+  content: counter(list-item) ".";
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--_soeditor-list-ordered-marker-weight);
+}
+
+:where(.soeditor-list-nested) {
+  margin: 0;
+}
+
+:where(.soeditor-list-nested-item) {
+  padding-inline-start: 0;
+  margin: 0;
+  list-style-type: none;
+}
+
+:where(
+  .soeditor-list-check
+    > .soeditor-list-item-checked:not(.soeditor-list-nested-item),
+  .soeditor-list-check
+    > .soeditor-list-item-unchecked:not(.soeditor-list-nested-item)
+) {
+  padding-inline-start: calc(
+    var(--_soeditor-list-checklist-size) + var(--_soeditor-list-marker-gap)
+  );
+}
+
+:where(
+  .soeditor-list-check
+    > .soeditor-list-item-checked:not(.soeditor-list-nested-item),
+  .soeditor-list-check
+    > .soeditor-list-item-unchecked:not(.soeditor-list-nested-item)
+)::before {
+  position: absolute;
+  inset-block-start: 0.875em;
+  inset-inline-start: 0;
+  box-sizing: border-box;
+  inline-size: var(--_soeditor-list-checklist-size);
+  block-size: var(--_soeditor-list-checklist-size);
+  border: var(--_soeditor-list-checklist-border-width) solid
+    var(--_soeditor-list-border-color);
+  border-radius: var(--_soeditor-list-checklist-border-radius);
+  background: var(--_soeditor-list-surface-color);
+  content: "";
+  transform: translateY(-50%);
+  transition:
+    border-color 140ms ease,
+    background-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+:where(
+  .soeditor-list-check
+    > .soeditor-list-item-checked:not(.soeditor-list-nested-item)
+) {
+  color: var(--_soeditor-list-muted-color);
+  text-decoration: line-through;
+  text-decoration-color: var(--_soeditor-list-muted-color);
+}
+
+:where(
+  .soeditor-list-check
+    > .soeditor-list-item-checked:not(.soeditor-list-nested-item)
+)::before {
+  border-color: var(--_soeditor-list-accent-color);
+  background: var(--_soeditor-list-accent-color);
+}
+
+:where(
+  .soeditor-list-check
+    > .soeditor-list-item-checked:not(.soeditor-list-nested-item)
+)::after {
+  position: absolute;
+  inset-block-start: 0.875em;
+  inset-inline-start: 0;
+  box-sizing: border-box;
+  inline-size: var(--_soeditor-list-checklist-size);
+  block-size: var(--_soeditor-list-checklist-size);
+  background: var(--_soeditor-list-accent-foreground-color);
+  clip-path: polygon(22% 48%, 42% 66%, 75% 27%, 84% 35%, 43% 82%, 14% 57%);
+  content: "";
+  transform: translateY(-50%);
+}
+
+:where(
+  [contenteditable="true"]
+    .soeditor-list-check
+    > [role="checkbox"]:not(.soeditor-list-nested-item)
+) {
+  cursor: pointer;
+}
+
+:where(
+  [contenteditable="true"]
+    .soeditor-list-check
+    > .soeditor-list-item-checked:not(.soeditor-list-nested-item):hover,
+  [contenteditable="true"]
+    .soeditor-list-check
+    > .soeditor-list-item-unchecked:not(.soeditor-list-nested-item):hover
+)::before {
+  box-shadow: 0 0 0 3px var(--_soeditor-list-hover-shadow-color);
+}
+
+:where(
+  [contenteditable="true"]
+    .soeditor-list-check
+    > .soeditor-list-item-unchecked:not(.soeditor-list-nested-item):hover
+)::before {
+  background: var(--_soeditor-list-hover-surface-color);
+}
+
+:where(
+  .soeditor-list-check
+    > [role="checkbox"]:not(.soeditor-list-nested-item):focus-visible
+) {
+  outline: none;
+}
+
+:where(
+  .soeditor-list-check
+    > [role="checkbox"]:not(.soeditor-list-nested-item):focus-visible
+)::before {
+  background: var(--_soeditor-list-focus-surface-color);
+  box-shadow: 0 0 0 3px var(--_soeditor-list-focus-ring-color);
+}
+
+:where(
+  .soeditor-list-check
+    > .soeditor-list-item-checked:not(.soeditor-list-nested-item):focus-visible
+)::before {
+  background: var(--_soeditor-list-accent-color);
+}
+
+:where(
+  [contenteditable="false"]
+    .soeditor-list-check
+    > [role="checkbox"]:not(.soeditor-list-nested-item)
+) {
+  cursor: default;
+}
+
+:where(.soeditor-list-check > .soeditor-list-nested-item)::before,
+:where(.soeditor-list-check > .soeditor-list-nested-item)::after {
+  content: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(
+    .soeditor-list-item,
+    .soeditor-list-check
+      > .soeditor-list-item-checked:not(.soeditor-list-nested-item)::before,
+    .soeditor-list-check
+      > .soeditor-list-item-unchecked:not(.soeditor-list-nested-item)::before
+  ) {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  :where(
+    .soeditor-list-check
+      > .soeditor-list-item-checked:not(.soeditor-list-nested-item),
+    .soeditor-list-check
+      > .soeditor-list-item-unchecked:not(.soeditor-list-nested-item)
+  )::before {
+    border-color: ButtonText;
+    background: Canvas;
+    forced-color-adjust: none;
+  }
+
+  :where(
+    .soeditor-list-check
+      > .soeditor-list-item-checked:not(.soeditor-list-nested-item)
+  )::before {
+    border-color: Highlight;
+    background: Highlight;
+  }
+
+  :where(
+    .soeditor-list-check
+      > .soeditor-list-item-checked:not(.soeditor-list-nested-item)
+  )::after {
+    background: HighlightText;
+  }
+
+  :where(
+    .soeditor-list-check
+      > [role="checkbox"]:not(.soeditor-list-nested-item):focus-visible
+  ) {
+    background: Canvas;
+    box-shadow: none;
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}

@@ -14,7 +14,10 @@ import { text, sample, toggleLanguage } from "./language.js";
 import { createSession } from "./surface-switch.js";
 
 const request = new URLSearchParams(location.search).get("example");
-const example = request === "canvas" || request === "dom" ? request : "switch";
+const example =
+  request === "rich" || request === "canvas" || request === "dom"
+    ? request
+    : "switch";
 const link = document.querySelector<HTMLAnchorElement>(
   `[data-example="${example}"]`,
 )!;
@@ -35,17 +38,23 @@ const language = document.querySelector<HTMLButtonElement>("#language")!;
 const source = document.querySelector<HTMLAnchorElement>("#source")!;
 const copy = document.querySelector<HTMLButtonElement>("#copy")!;
 const copied = document.querySelector<HTMLElement>("#copied")!;
-const file = example === "switch" ? "surface-switch" : "basic-" + example;
+const file =
+  example === "rich"
+    ? "rich-text"
+    : example === "switch"
+      ? "surface-switch"
+      : "basic-" + example;
 source.href = `https://github.com/dcomdjl/soeditor/blob/main/apps/examples/src/${file}.ts`;
-modes.hidden = example !== "switch";
+modes.hidden = example === "dom" || example === "canvas";
 
 function renderLabels() {
   const labels = {
+    rich: text("富文本编辑器", "Rich text"),
     switch: text("双模式切换", "Switch modes"),
     dom: text("基础 DOM", "DOM only"),
     canvas: text("基础 Canvas", "Canvas only"),
   };
-  for (const key of ["switch", "dom", "canvas"] as const) {
+  for (const key of ["rich", "switch", "dom", "canvas"] as const) {
     const anchor = document.querySelector<HTMLAnchorElement>(
       `[data-example="${key}"]`,
     )!;
@@ -59,6 +68,10 @@ function renderLabels() {
   document.title = labels[example] + " · Soeditor";
   document.querySelector("h1")!.textContent = labels[example];
   document.querySelector("#intro")!.textContent = {
+    rich: text(
+      "双击选词，试试浮动工具栏。切换到 Canvas 后，仍可编辑列表、链接和查找替换。",
+      "Double-click a word to format it. Try lists, links and find and replace in both modes.",
+    ),
     switch: text(
       "选中一段文字，切到 Canvas 输入新文字，再回到 DOM 试试撤销。",
       "Select a word, switch to Canvas and replace it. Switch back to DOM and undo the edit.",
@@ -107,11 +120,36 @@ const extensions =
         (await import("@soeditor/surface-canvas/extension"))
           .CanvasSurfaceExtension,
       ];
-const editor = createEditor({ extensions });
-const session = createSession(editor, root, (message) => {
-  error.textContent = message;
-  if (!session.current) showStatus();
+const rich = example === "rich" ? await import("./rich-text.js") : null;
+const editor = createEditor({
+  extensions: [...extensions, ...(rich?.extensions ?? [])],
+  ...(rich
+    ? {
+        theme: {
+          text: {
+            bold: "rt-bold",
+            italic: "rt-italic",
+            underline: "rt-underline",
+          },
+        },
+      }
+    : {}),
 });
+const session = createSession(
+  editor,
+  root,
+  (message) => {
+    error.textContent = message;
+    if (!session.current) showStatus();
+  },
+  !!rich,
+);
+const renderRich = rich?.mountRichText(
+  editor,
+  root,
+  () => session.current,
+  signal,
+);
 
 function updateDocument() {
   const state = editor.getEditorState();
@@ -180,6 +218,7 @@ for (const [button, canRun, run] of [
 editor.update(
   () => {
     $getRoot().clear();
+    if (rich) return rich.$insertExample();
     for (const line of sample())
       $getRoot().append($createParagraphNode().append($createTextNode(line)));
   },
@@ -188,6 +227,7 @@ editor.update(
 editor.dispatchCommand(CLEAR_HISTORY_COMMAND, undefined);
 
 function showStatus() {
+  renderRich?.(session.current);
   language.disabled = false;
   const kind = session.current?.kind;
   if (kind) status.dataset.ready = kind;

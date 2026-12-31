@@ -1,0 +1,171 @@
+.rich .controls {
+  gap: 12px;
+  justify-content: flex-start;
+}
+.rich #modes {
+  margin-left: auto;
+}
+.rich .actions {
+  padding-right: 10px;
+  border-right: 1px solid var(--border);
+}
+.rich .actions button {
+  padding: 8px;
+}
+#rich-tools {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+}
+#rich-tools button,
+.soeditor-text-format-ui-button {
+  justify-content: center;
+  font-size: 16px;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+}
+#rich-tools svg {
+  width: 19px;
+}
+#rich-tools i {
+  font:
+    bold italic 18px Georgia,
+    serif;
+}
+#rich-tools .divider {
+  width: 1px;
+  height: 19px;
+  background: var(--border);
+  margin: 0 6px;
+}
+#rich-tools [aria-pressed="true"],
+#rich-tools [aria-expanded="true"],
+.soeditor-text-format-ui-toolbar [aria-pressed="true"] {
+  color: var(--blue);
+  background: #e8efff;
+}
+#rich-tools [aria-pressed="mixed"] {
+  text-decoration: underline dotted var(--blue);
+}
+.rt-underline {
+  text-decoration: underline;
+}
+.rt-bold {
+  font-weight: 700;
+}
+.rt-italic {
+  font-style: italic;
+}
+.rich #editor > :where(ul, ol) {
+  margin-bottom: 16px;
+}
+.rich #editor li {
+  line-height: 1.8;
+}
+.rich .paper {
+  padding: clamp(22px, 4vw, 42px);
+}
+.rich #editor {
+  height: clamp(320px, 42vh, 600px);
+}
+#find-panel {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  background: #f8faff;
+  border-bottom: 1px solid var(--border);
+  padding: 12px 18px;
+}
+#find-panel div,
+#link-dialog div {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+#find-panel div {
+  flex: 1;
+  min-width: min(100%, 355px);
+}
+#find-panel input,
+#link-dialog input {
+  font: inherit;
+  font-size: 14px;
+  border: 1px solid #cdd7e8;
+  border-radius: 6px;
+  min-width: 0;
+  background: white;
+  color: inherit;
+  padding: 8px 10px;
+}
+#find-panel input {
+  width: 0;
+  flex: 1;
+}
+#find-panel output {
+  font-size: 13px;
+  color: var(--muted);
+  padding: 0 6px;
+  white-space: nowrap;
+}
+#find-panel button {
+  padding: 7px 8px;
+  white-space: nowrap;
+  font-size: 13px;
+}
+#previous,
+#next,
+#close-find {
+  font-size: 18px !important;
+}
+#link-dialog {
+  border: 1px solid var(--border);
+  width: min(410px, 93%);
+  border-radius: 14px;
+  padding: 22px;
+  color: inherit;
+  box-shadow: 0 16px 60px #18223a24;
+}
+#link-dialog::backdrop {
+  background: #18243a38;
+}
+#link-dialog label {
+  font-size: 16px;
+  font-weight: 600;
+}
+#link-dialog input {
+  width: 100%;
+  margin: 16px 0;
+}
+#apply-link {
+  background: var(--blue);
+  color: white;
+}
+#unlink {
+  margin-left: auto;
+  color: #ac2929;
+}
+@media (max-width: 760px) {
+  .rich .controls {
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 10px;
+  }
+  .rich .actions {
+    border-right: 0;
+    padding: 0;
+  }
+  #rich-tools {
+    order: 1;
+    width: 100%;
+    justify-content: space-between;
+    border-top: 1px solid var(--border);
+    padding-top: 7px;
+  }
+  #rich-tools .divider {
+    margin: 0;
+  }
+  #find-panel {
+    padding: 10px;
+  }
+}

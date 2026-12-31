@@ -1,0 +1,62 @@
+:where(.soeditor-link) {
+  border-radius: 0.2em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  color: var(--soeditor-link-color, #2563eb);
+  cursor: pointer;
+  text-decoration-color: var(--soeditor-link-color, #2563eb);
+  /* Fixed resting underline shared with the Canvas adapter (SkParagraph). */
+  text-decoration-line: underline;
+  text-decoration-skip-ink: none;
+  text-decoration-style: solid;
+  text-decoration-thickness: from-font;
+  text-underline-position: from-font;
+  transition:
+    color 140ms ease,
+    background-color 140ms ease,
+    box-shadow 140ms ease,
+    text-decoration-color 140ms ease;
+}
+
+:where(.soeditor-link:hover) {
+  background: var(--soeditor-link-hover-surface, rgba(37, 99, 235, 0.08));
+  color: var(--soeditor-link-hover-color, #1d4ed8);
+  text-decoration-color: currentcolor;
+}
+
+:where(.soeditor-link:active) {
+  background: var(--soeditor-link-pressed-surface, rgba(37, 99, 235, 0.14));
+  color: var(--soeditor-link-pressed-color, #1e40af);
+}
+
+:where(.soeditor-link:focus-visible) {
+  background: var(--soeditor-link-focus-surface, #eff6ff);
+  box-shadow: 0 0 0 3px var(--soeditor-link-focus-ring, rgb(37 99 235 / 20%));
+  outline: none;
+  text-decoration-color: currentcolor;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.soeditor-link) {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  :where(.soeditor-link) {
+    color: LinkText;
+    text-decoration-color: LinkText;
+  }
+
+  :where(.soeditor-link:hover),
+  :where(.soeditor-link:active) {
+    background: transparent;
+  }
+
+  :where(.soeditor-link:focus-visible) {
+    background: transparent;
+    box-shadow: none;
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}

@@ -1,0 +1,56 @@
+.soeditor-search-ui {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--search-ui-spacing, 0.5rem);
+  padding: var(--search-ui-spacing, 0.5rem);
+  max-width: 100%;
+  max-height: 100%;
+  overflow: auto;
+  box-sizing: border-box;
+  color: var(--search-ui-foreground, #202124);
+  background: var(--search-ui-background, #fff);
+  border: 1px solid var(--search-ui-border, #d1d5db);
+  border-radius: 0.375rem;
+  font: var(--search-ui-font, 0.875rem/1.5 system-ui);
+}
+.soeditor-search-ui label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  max-width: 100%;
+}
+.soeditor-search-ui input,
+.soeditor-search-ui button {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+  color: inherit;
+  background: var(--search-ui-background, #fff);
+  border: 1px solid var(--search-ui-border, #d1d5db);
+  border-radius: 0.25rem;
+  font: inherit;
+}
+.soeditor-search-ui button {
+  padding: 0.25rem 0.5rem;
+  cursor: pointer;
+}
+.soeditor-search-ui button:hover {
+  background: var(--search-ui-muted, #f3f4f6);
+}
+.soeditor-search-ui :focus-visible {
+  outline: 2px solid var(--search-ui-accent, #2563eb);
+  outline-offset: 2px;
+}
+.soeditor-search-ui :disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.soeditor-search-ui p {
+  flex-basis: 100%;
+  margin: 0;
+}
+.soeditor-search-ui [role="alert"] {
+  color: var(--search-ui-error, #b91c1c);
+}

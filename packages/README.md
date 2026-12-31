@@ -8,3 +8,14 @@
 | [@soeditor/render-kernel](./soeditor-render-kernel/README.md)   | 计算布局、分片与绘制指令                     |
 | [@soeditor/canvaskit](./soeditor-canvaskit/README.md)           | 通过 CanvasKit 和 SkParagraph 排版与绘制文字 |
 | [@soeditor/testing](./soeditor-testing/README.md)               | 跨模式测试与固定字体，仅用于测试             |
+
+## 富文本扩展
+
+| 包                                                              | 用途                                 |
+| --------------------------------------------------------------- | ------------------------------------ |
+| [@soeditor/text-format](./soeditor-text-format/README.md)       | 粗体、斜体、下划线与选区格式         |
+| [@soeditor/link](./soeditor-link/README.md)                     | 链接节点、地址校验、更新与移除       |
+| [@soeditor/list](./soeditor-list/README.md)                     | 项目列表、编号列表与待办列表         |
+| [@soeditor/word-selection](./soeditor-word-selection/README.md) | 双击选词与词边界                     |
+| [@soeditor/search](./soeditor-search/README.md)                 | 查找、高亮与替换                     |
+| [@soeditor/toolbar](./soeditor-toolbar/README.md)               | 选区浮动工具栏的定位、焦点和键盘操作 |

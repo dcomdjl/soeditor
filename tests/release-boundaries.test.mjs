@@ -32,6 +32,12 @@ const runtimeNames = new Set([
   "canvaskit",
   "testing",
   "examples",
+  "link",
+  "list",
+  "search",
+  "text-format",
+  "toolbar",
+  "word-selection",
 ]);
 
 async function* walk(dir, source) {
@@ -65,7 +71,7 @@ function checkPath(file) {
   if (file.endsWith(".png"))
     assert.match(
       file,
-      /^(?:docs\/example(?:-en)?|packages\/soeditor-testing\/src\/integration\/__screenshots__\/testing-parity\.browser\.test\.ts\/render-kernel-parity-(?:canvas|dom)-(?:chromium|firefox|webkit))\.png$/,
+      /^(?:docs\/example(?:-en)?|packages\/soeditor-list\/src\/tests\/__screenshots__\/list-parity\.browser\.test\.ts\/list-parity-(?:canvas|dom)-(?:chromium|firefox|webkit)|packages\/soeditor-testing\/src\/integration\/__screenshots__\/testing-parity\.browser\.test\.ts\/render-kernel-parity-(?:canvas|dom)-(?:chromium|firefox|webkit))\.png$/,
     );
 }
 
@@ -116,7 +122,10 @@ test("distribution files do not disclose local paths or private modules", async 
   ]) {
     for await (const file of walk(dir, false)) {
       if (dir.startsWith("packages/"))
-        assert.match(file, /\.(?:js|ts|map|md|json)$|\/(?:NOTICE|LICENSE)$/);
+        assert.match(
+          file,
+          /\.(?:js|ts|map|md|css|json)$|\/(?:NOTICE|LICENSE)$/,
+        );
       else
         assert.match(
           file,

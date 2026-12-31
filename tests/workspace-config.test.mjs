@@ -170,10 +170,24 @@ test("discovered packages follow their declared workspace package policy", async
   for (const manifest of packages) {
     const kind = manifest.soeditor?.kind ?? "product";
     assert.ok(
-      ["kernel", "surface", "backend", "testing"].includes(kind),
+      ["kernel", "surface", "backend", "testing", "product", "host"].includes(
+        kind,
+      ),
       manifest.name,
     );
-    if (kind === "kernel") {
+    if (kind === "product") {
+      assert.equal(manifest.peerDependencies.lexical, LEXICAL_VERSION);
+      assert.equal(
+        manifest.dependencies["@soeditor/surface-canvas"],
+        "workspace:*",
+      );
+      assert.ok(!manifest.dependencies["@soeditor/testing"]);
+    } else if (kind === "host") {
+      assert.equal(manifest.name, "@soeditor/toolbar");
+      assert.deepEqual(Object.keys(manifest.dependencies), [
+        "@floating-ui/dom",
+      ]);
+    } else if (kind === "kernel") {
       assert.deepEqual(
         Object.keys(manifest.dependencies ?? {}).filter((name) =>
           name.startsWith("@soeditor/"),
@@ -249,7 +263,7 @@ async function workspaceDevTaskCount() {
   return count;
 }
 
-test("the source preview contains only six library packages and one example app", async () => {
+test("the source preview contains only the approved library packages and one example app", async () => {
   const libraries = await workspacePackageManifests();
   const expected = [
     "canvaskit",
@@ -258,7 +272,15 @@ test("the source preview contains only six library packages and one example app"
     "surface-canvas",
     "surface-dom",
     "testing",
-  ].map((n) => "@soeditor/" + n);
+    "link",
+    "list",
+    "search",
+    "text-format",
+    "toolbar",
+    "word-selection",
+  ]
+    .sort()
+    .map((n) => "@soeditor/" + n);
   assert.deepEqual(
     libraries.map((p) => p.name),
     expected,

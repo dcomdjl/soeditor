@@ -1,20 +1,23 @@
 # Soeditor
 
-[Live demo](https://dcomdjl.github.io/soeditor/?lang=en) · [简体中文](./README.md) · [Source](./apps/examples/src/main.ts)
+[Rich text demo](https://dcomdjl.github.io/soeditor/?example=rich&lang=en) · [简体中文](./README.md) · [Source](./apps/examples/src/main.ts)
 
 Soeditor is a document editor built on Lexical. Switch between native DOM editing and Canvas rendering without losing your document, selection or undo history. CanvasKit and SkParagraph handle text layout and drawing on Canvas.
 
-[![Soeditor editing a document on Canvas](./docs/example-en.png)](https://dcomdjl.github.io/soeditor/?lang=en)
+[![Format a word with the floating toolbar](./docs/example-en.png)](https://dcomdjl.github.io/soeditor/?example=rich&lang=en)
 
 ## Try it
 
-Open the [interactive demo](https://dcomdjl.github.io/soeditor/?lang=en). Select “Hello”, choose **Canvas** in the editor toolbar, and type a replacement. Switch back to **DOM** and click **Undo**. Expand **Inspect document JSON** to see or copy the current Lexical document.
+In the [rich text editor](https://dcomdjl.github.io/soeditor/?example=rich&lang=en), double-click “weekend” and apply italics. Switch to Canvas, replace both occurrences of “ferry” with “boat”, then switch back to DOM and undo the replacement.
 
-| Example                                                                   | Source                                                                         |
-| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| [Switch modes](https://dcomdjl.github.io/soeditor/?lang=en)               | [Switch surfaces and release resources](./apps/examples/src/surface-switch.ts) |
-| [DOM only](https://dcomdjl.github.io/soeditor/?example=dom&lang=en)       | [Mount a native editing surface](./apps/examples/src/basic-dom.ts)             |
-| [Canvas only](https://dcomdjl.github.io/soeditor/?example=canvas&lang=en) | [Load fonts and WebAssembly](./apps/examples/src/basic-canvas.ts)              |
+Open the [mode switching example](https://dcomdjl.github.io/soeditor/?lang=en). Select “Hello”, choose **Canvas** in the editor toolbar, and type a replacement. Switch back to **DOM** and click **Undo**. Expand **Inspect document JSON** to see or copy the current Lexical document.
+
+| Example                                                                   | Source                                                                                  |
+| ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| [Rich text](https://dcomdjl.github.io/soeditor/?example=rich&lang=en)     | [Format text, edit links and lists, find and replace](./apps/examples/src/rich-text.ts) |
+| [Switch modes](https://dcomdjl.github.io/soeditor/?lang=en)               | [Switch surfaces and release resources](./apps/examples/src/surface-switch.ts)          |
+| [DOM only](https://dcomdjl.github.io/soeditor/?example=dom&lang=en)       | [Mount a native editing surface](./apps/examples/src/basic-dom.ts)                      |
+| [Canvas only](https://dcomdjl.github.io/soeditor/?example=canvas&lang=en) | [Load fonts and WebAssembly](./apps/examples/src/basic-canvas.ts)                       |
 
 Switching the interface language keeps your edits. Opening a different example or reloading the page starts a fresh document.
 
@@ -47,6 +50,10 @@ await surface.ready;
 ```
 
 When the component unmounts, call `surface.dispose()`, await `surface.closed`, then call `editor.dispose()`.
+
+## Rich text extensions
+
+Pass `TextFormatExtension`, `LinkExtension`, `ListExtension`, `WordSelectionExtension` and `SearchExtension` to `createEditor` as needed. The floating toolbar manages keyboard focus and placement for non-empty selections. The [example](./apps/examples/src/rich-text.ts) uses the framework-independent APIs and accepts HTTP and HTTPS links without embedded credentials.
 
 ## Add Canvas
 

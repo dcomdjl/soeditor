@@ -7,4 +7,4 @@
 3. 用 `locateFile` 指定 WASM 地址。服务器应按 `application/wasm` 提供该文件。
 4. 将字体族按优先顺序传入 `textStyle.fontFamilies`。默认缺字会产生排版错误，宿主可以补充字体并调用 `surface.refresh()`。
 
-示例只带常规字重，不能覆盖所有汉字、表情或文字系统。使用第三方字体时核对许可和分发要求。接口见 [CanvasKit](../packages/soeditor-canvaskit/README.md)。
+基础示例只带常规字重。富文本示例在首次挂载 Canvas 时另外加载 [Roboto 粗体、斜体、粗斜体，Noto Sans SC 粗体和列表符号](../apps/examples/src/rich-fonts.ts)。中文没有单独的斜体字形。示例字体不能覆盖所有汉字、表情或文字系统。使用第三方字体时核对许可和分发要求。接口见 [CanvasKit](../packages/soeditor-canvaskit/README.md)。

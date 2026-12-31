@@ -336,3 +336,31 @@ pre {
     font-size: 23px;
   }
 }
+[hidden] {
+  display: none !important;
+}
+@media (max-width: 840px) {
+  .bar {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    padding-top: 14px;
+  }
+  .tools {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  nav {
+    grid-column: 1/-1;
+    justify-content: space-between;
+    gap: 6px;
+  }
+}
+@media (max-width: 400px) {
+  nav a {
+    font-size: 12px;
+  }
+  nav {
+    flex-wrap: wrap;
+  }
+}

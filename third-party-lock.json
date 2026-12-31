@@ -7,7 +7,11 @@
         "@lexical/clipboard",
         "@lexical/extension",
         "@lexical/history",
+        "@lexical/link",
+        "@lexical/list",
         "@lexical/rich-text",
+        "@lexical/selection",
+        "@lexical/utils",
         "lexical"
       ],
       "version": "0.54.0",
@@ -45,6 +49,22 @@
         "packages/soeditor-testing",
         "apps/examples"
       ]
+    },
+    {
+      "name": "Fontsource Noto Sans Symbols 2",
+      "packages": ["@fontsource/noto-sans-symbols-2"],
+      "version": "5.3.0",
+      "license": "OFL-1.1",
+      "source": "https://github.com/notofonts/symbols",
+      "usedBy": ["packages/soeditor-list", "apps/examples"]
+    },
+    {
+      "name": "Floating UI",
+      "packages": ["@floating-ui/dom"],
+      "version": "1.8.0",
+      "license": "MIT",
+      "source": "https://github.com/floating-ui/floating-ui",
+      "usedBy": ["packages/soeditor-toolbar"]
     }
   ],
   "references": [
@@ -78,6 +98,31 @@
       "file": "roboto-latin-400-normal.woff2",
       "sha256": "425c0713a8176f92273d378599c7eac57de7fafabd4bd0ed457b70eb8f80d371",
       "notice": "roboto-OFL.txt"
+    },
+    {
+      "file": "roboto-latin-400-italic.woff2",
+      "sha256": "5d0e978b6560631da2504e1612e91ee1ff959c04adae245eb320ac90cad2ba2f",
+      "notice": "roboto-OFL.txt"
+    },
+    {
+      "file": "roboto-latin-700-italic.woff2",
+      "sha256": "cc04783263e416f8ee2a218fde6ffd532d6b81636d3187d30e39e4ad05736d5e",
+      "notice": "roboto-OFL.txt"
+    },
+    {
+      "file": "roboto-latin-700-normal.woff2",
+      "sha256": "b9d66d1708156f765ada51939bc24ed259dafa69eb631b36e443680fe9e15879",
+      "notice": "roboto-OFL.txt"
+    },
+    {
+      "file": "noto-sans-sc-chinese-simplified-700-normal.woff2",
+      "sha256": "e1df51edc00bce27b58044e829fb8ec6accc8a5daece475413de90d52818845c",
+      "notice": "noto-sans-sc-OFL.txt"
+    },
+    {
+      "file": "noto-sans-symbols-2-symbols-400-normal.woff2",
+      "sha256": "9c07d511848c274b5430c75bf98d1f2582680ef5f967947bfbdd06b75ca177c2",
+      "notice": "noto-sans-symbols-2-OFL.txt"
     }
   ]
 }

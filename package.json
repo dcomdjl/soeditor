@@ -13,7 +13,7 @@
     "check": "pnpm check:workspace && pnpm format:check && pnpm typecheck && pnpm test && pnpm build && pnpm check:artifacts && pnpm test:browser",
     "check:production": "pnpm check",
     "predev": "turbo run build --filter='./packages/*'",
-    "dev": "turbo run dev --filter='./packages/*' --filter=@soeditor/examples --concurrency=9",
+    "dev": "turbo run dev --filter='./packages/*' --filter=@soeditor/examples --concurrency=15",
     "test": "turbo run test --concurrency=1",
     "test:browser": "turbo run test:browser --concurrency=1",
     "typecheck": "turbo run typecheck",

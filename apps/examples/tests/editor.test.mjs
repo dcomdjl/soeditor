@@ -173,7 +173,7 @@ test("the JSON panel copies current edits and shows a manual fallback", async (t
 test("all examples fit narrow screens in both languages", async (t) => {
   const page = await open(t);
   await page.setViewportSize({ width: 320, height: 720 });
-  for (const mode of ["switch", "dom", "canvas"]) {
+  for (const mode of ["switch", "dom", "canvas", "rich"]) {
     await page.locator('[data-example="' + mode + '"]').click();
     await ready(page, mode === "canvas" ? "canvas" : "dom");
     for (let i = 0; i < 2; i++) {
@@ -186,4 +186,127 @@ test("all examples fit narrow screens in both languages", async (t) => {
       );
     }
   }
+});
+
+for (const kind of ["dom", "canvas"]) {
+  test(`rich text: ${kind} word selection, floating toolbar, formats and lists`, async (t) => {
+    const page = await open(t, "?example=rich&lang=en");
+    await ready(page, "dom");
+    if (kind === "canvas") {
+      await page.locator('[data-kind="canvas"]').click();
+      await ready(page, "canvas");
+    }
+    await page.locator("#editor").dblclick({ position: { x: 42, y: 15 } });
+    const toolbar = page.getByRole("toolbar", { name: "Text formatting" });
+    await toolbar.waitFor();
+    await toolbar.locator('[data-format="italic"]').click();
+    await page.locator('#italic[aria-pressed="true"]').waitFor();
+    await page.locator("#bold").click();
+    await page.locator('#bold[aria-pressed="false"]').waitFor();
+    await page.locator("#underline").click();
+    await page.locator('#underline[aria-pressed="true"]').waitFor();
+    await page.locator("#number").click();
+    await page.locator('#number[aria-pressed="true"]').waitFor();
+    if (kind === "canvas") {
+      await page.locator('[data-kind="dom"]').click();
+      await ready(page, "dom");
+    }
+    const selection = page
+      .locator("#editor ol li .rt-italic.rt-underline")
+      .first();
+    await selection.waitFor();
+    assert.equal(await selection.textContent(), "weekend");
+    assert.ok(!(await selection.getAttribute("class")).includes("rt-bold"));
+    await page.locator("#editor ol li").first().click();
+    await page.locator("#number").click();
+    await page.locator("#editor ol").waitFor({ state: "detached" });
+    await page.locator("#bullet").click();
+    await page.locator("#editor > ul:first-child").waitFor();
+    await page.locator('[data-kind="canvas"]').click();
+    await ready(page, "canvas");
+    await page.locator('[data-kind="dom"]').click();
+    await ready(page, "dom");
+    await page.locator("#editor ul .rt-italic.rt-underline").first().waitFor();
+  });
+
+  test(`rich text: ${kind} validates, creates, edits and unwraps a link`, async (t) => {
+    const page = await open(t, "?example=rich&lang=en");
+    await ready(page, "dom");
+    if (kind === "canvas") {
+      await page.locator('[data-kind="canvas"]').click();
+      await ready(page, "canvas");
+    }
+    await page.locator("#editor").dblclick({ position: { x: 42, y: 15 } });
+    await page.locator("#link").click();
+    const url = page.locator("#url");
+    await url.fill("javascript:void(0)");
+    await page.locator("#apply-link").click();
+    assert.ok(await url.isVisible());
+    await url.fill("https://example.org/first");
+    await page.locator("#apply-link").click();
+    await page.locator("#link[aria-pressed=true]").waitFor();
+    await page.locator("#link").click();
+    assert.equal(await url.inputValue(), "https://example.org/first");
+    await url.fill("https://example.org/second");
+    await page.locator("#apply-link").click();
+    if (kind === "canvas") {
+      await page.locator('[data-kind="dom"]').click();
+      await ready(page, "dom");
+    }
+    const anchor = page.locator('#editor a[href="https://example.org/second"]');
+    await anchor.waitFor();
+    assert.equal(await anchor.textContent(), "weekend");
+    await anchor.dblclick();
+    await page.locator("#link").click();
+    await page.locator("#unlink").click();
+    await anchor.waitFor({ state: "detached" });
+    assert.equal(
+      await page.locator("#editor p").first().textContent(),
+      "A weekend by the river",
+    );
+  });
+}
+
+test("rich text: search and replace across modes uses the same history", async (t) => {
+  const page = await open(t, "?example=rich");
+  await ready(page, "dom");
+  await page.locator("#find").click();
+  await page.locator("#query").fill("渡船");
+  await page
+    .locator("#find-panel output")
+    .filter({ hasText: "1 / 2" })
+    .waitFor();
+  await page.locator("#next").click();
+  await page
+    .locator("#find-panel output")
+    .filter({ hasText: "2 / 2" })
+    .waitFor();
+  await page.locator("#previous").click();
+  await page.locator('[data-kind="canvas"]').click();
+  await ready(page, "canvas");
+  await page.locator("#replacement").fill("小船");
+  await page.locator("#replace-all").click();
+  await page
+    .locator("#find-panel output")
+    .filter({ hasText: "0 / 0" })
+    .waitFor();
+  await page.locator("#close-find").click();
+  await page.locator('[data-kind="dom"]').click();
+  await ready(page, "dom");
+  const content = page.locator("#editor");
+  assert.equal((await content.innerText()).split("小船").length, 3);
+  await page.locator("#undo").click();
+  await page.locator("#editor p").filter({ hasText: "渡船" }).waitFor();
+  assert.equal((await content.innerText()).split("渡船").length, 3);
+  await page.locator("#language").click();
+  assert.equal(
+    await page.locator("#find").getAttribute("aria-label"),
+    "Find and replace",
+  );
+  await page.locator("#find").click();
+  await page.locator("#replace").click();
+  await page
+    .locator("#find-panel output")
+    .filter({ hasText: "1 / 1" })
+    .waitFor();
 });
